@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4a1f3d">
+<meta name="description" content="趙氏女科 · 源自 1893 年，五代相傳。百年草本養護技藝的傳承與實踐。">
+<title>趙氏女科 | 源自 1893 · 五代傳承</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+  :root{
+    --purple:#5c2549;
+    --purple-deep:#3d182f;
+    --purple-soft:#7b3a63;
+    --gold:#b8912f;
+    --gold-light:#d8b657;
+    --ink:#241d20;
+    --ink-soft:#5b5155;
+    --cream:#f7f2ea;
+    --cream-deep:#efe6d8;
+    --paper:#fffdf9;
+    --line:rgba(92,37,73,.16);
+    --serif:"Songti SC","STSong","Noto Serif CJK TC","Noto Serif TC","Source Han Serif TC",serif;
+    --sans:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans TC",-apple-system,BlinkMacSystemFont,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);color:var(--ink);background:var(--cream);line-height:1.75;font-size:16px;overflow-x:hidden}
+  img{display:block;max-width:100%}
+  .wrap{max-width:720px;margin:0 auto;padding:0 22px}
+  .serif{font-family:var(--serif)}
+
+  /* 顶部语言切换 */
+  .langbar{position:fixed;top:14px;right:16px;z-index:50;display:flex;background:rgba(255,253,249,.92);border:1px solid var(--line);border-radius:22px;padding:3px;backdrop-filter:blur(8px);box-shadow:0 2px 12px rgba(0,0,0,.06)}
+  .langbar button{border:0;background:transparent;font-family:var(--sans);font-size:13px;color:var(--ink-soft);padding:5px 11px;border-radius:18px;cursor:pointer;line-height:1}
+  .langbar button.on{background:var(--purple);color:#fff}
+
+  /* Hero */
+  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;overflow:hidden;padding:80px 22px 130px}
+  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;z-index:0}
+  .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,10,22,.42) 0%,rgba(28,10,22,.28) 38%,rgba(28,10,22,.72) 100%);z-index:1}
+  .hero-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;max-width:560px}
+  .hero-logo{width:96px;height:116px;object-fit:contain;margin-bottom:28px;filter:drop-shadow(0 3px 14px rgba(0,0,0,.3))}
+  .hero-en{font-family:var(--serif);letter-spacing:.32em;font-size:11px;color:var(--gold-light);margin-bottom:14px;text-transform:uppercase}
+  .hero h1{font-family:var(--serif);font-size:52px;line-height:1.15;letter-spacing:.14em;font-weight:400;text-shadow:0 3px 20px rgba(0,0,0,.35)}
+  .hero-rule{width:54px;height:1px;background:var(--gold-light);margin:24px 0 20px;position:relative}
+  .hero-rule:before,.hero-rule:after{content:"";position:absolute;top:-2px;width:5px;height:5px;background:var(--gold-light);transform:rotate(45deg)}
+  .hero-rule:before{left:-2px}.hero-rule:after{right:-2px}
+  .hero-tag{font-family:var(--serif);font-size:17px;letter-spacing:.14em;color:#f3e9d8}
+  .hero-tag2{font-size:14px;letter-spacing:.08em;color:#e7d8c4;margin-top:10px;opacity:.92}
+  .hero-scroll{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:3;font-size:11px;letter-spacing:.25em;color:#e7d8c4;opacity:.75;text-align:center}
+  .hero-scroll span{display:block;width:1px;height:30px;background:#e7d8c4;margin:8px auto 0;opacity:.6}
+
+  /* 通用 section */
+  section{padding:74px 0}
+  .sec-kicker{font-family:var(--serif);font-size:12px;letter-spacing:.3em;color:var(--gold);text-align:center;margin-bottom:14px}
+  .sec-title{font-family:var(--serif);font-size:30px;letter-spacing:.1em;text-align:center;color:var(--purple-deep);line-height:1.4;margin-bottom:8px}
+  .sec-sub{text-align:center;color:var(--ink-soft);font-size:14px;letter-spacing:.06em;margin-bottom:40px}
+  .divider{width:40px;height:1px;background:var(--gold);margin:0 auto 22px}
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.show{opacity:1;transform:none}
+
+  /* 品牌故事 */
+  .story{background:var(--paper)}
+  .story-lead{font-family:var(--serif);font-size:19px;line-height:2;color:var(--ink);text-align:center;letter-spacing:.04em;margin-bottom:30px}
+  .story-lead em{font-style:normal;color:var(--purple);border-bottom:1px solid var(--gold);padding-bottom:2px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:44px;padding:26px 12px;background:linear-gradient(180deg,#fff 0%,var(--cream) 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .stat{text-align:center}
+  .stat-num{font-family:var(--serif);font-size:30px;color:var(--purple);line-height:1.1}
+  .stat-num small{font-size:15px}
+  .stat-label{font-size:12px;color:var(--ink-soft);letter-spacing:.08em;margin-top:8px}
+
+  /* 传承时间轴 */
+  .lineage{background:var(--cream)}
+  .timeline{position:relative;max-width:520px;margin:0 auto;padding-left:8px}
+  .timeline:before{content:"";position:absolute;left:22px;top:8px;bottom:8px;width:1px;background:linear-gradient(180deg,var(--gold),var(--line))}
+  .tl-item{position:relative;padding:0 0 30px 62px}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-dot{position:absolute;left:15px;top:5px;width:15px;height:15px;border-radius:50%;background:var(--paper);border:2px solid var(--purple);z-index:2}
+  .tl-item:last-child .tl-dot{background:var(--gold);border-color:var(--gold)}
+  .tl-gen{font-family:var(--serif);font-size:12px;letter-spacing:.2em;color:var(--gold);margin-bottom:2px}
+  .tl-name{font-family:var(--serif);font-size:22px;color:var(--purple-deep);letter-spacing:.1em}
+  .tl-note{font-size:13px;color:var(--ink-soft);margin-top:3px}
+
+  /* 工艺 */
+  .craft{background:var(--cream-deep)}
+  .craft-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .craft-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:28px 16px;text-align:center;box-shadow:0 6px 22px rgba(61,24,47,.05)}
+  .craft-ico{width:52px;height:52px;margin:0 auto 16px;border:1px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:24px;color:var(--purple)}
+  .craft-card h3{font-family:var(--serif);font-size:18px;color:var(--purple-deep);letter-spacing:.08em;margin-bottom:8px;font-weight:400}
+  .craft-card p{font-size:13px;color:var(--ink-soft);line-height:1.8}
+
+  /* 产品 */
+  .product{background:var(--paper)}
+  .product-flex{display:flex;flex-direction:column;align-items:center;gap:34px}
+  .product-img{width:100%;max-width:420px;border-radius:16px;box-shadow:0 18px 44px rgba(61,24,47,.16)}
+  .product-info{width:100%}
+  .product-name{font-family:var(--serif);font-size:34px;color:var(--purple-deep);letter-spacing:.1em;text-align:center}
+  .product-sub{font-family:var(--serif);font-size:14px;letter-spacing:.16em;color:var(--gold);text-align:center;margin-top:6px;margin-bottom:24px}
+  .product-desc{font-size:15px;line-height:2;color:var(--ink);text-align:center;margin-bottom:26px}
+  .feat{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+  .feat:last-child{border-bottom:0}
+  .feat-mark{width:7px;height:7px;background:var(--gold);transform:rotate(45deg);flex:0 0 auto}
+  .feat-text{font-size:15px;color:var(--ink);letter-spacing:.04em}
+
+  /* 理念 */
+  .vision{background:linear-gradient(180deg,var(--purple-deep) 0%,var(--purple) 100%);color:#f3e9dc;text-align:center}
+  .vision .sec-kicker{color:var(--gold-light)}
+  .vision .sec-title{color:#fff}
+  .vision-rule{width:40px;height:1px;background:var(--gold-light);margin:0 auto 24px}
+  .vision-text{font-family:var(--serif);font-size:19px;line-height:2;letter-spacing:.06em;max-width:520px;margin:0 auto;color:#f3e9dc}
+
+  /* 联系 */
+  .contact{background:var(--cream);text-align:center}
+  .contact-lead{font-family:var(--serif);font-size:24px;color:var(--purple-deep);letter-spacing:.08em;margin-bottom:12px}
+  .contact-desc{font-size:15px;color:var(--ink-soft);max-width:440px;margin:0 auto 32px;line-height:2}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 30px;border-radius:30px;font-family:var(--sans);font-size:16px;letter-spacing:.08em;text-decoration:none;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+  .btn:active{transform:scale(.97)}
+  .btn-wa{background:#25a86a;color:#fff;box-shadow:0 8px 24px rgba(37,168,106,.28)}
+  .btn-outline{background:transparent;color:var(--purple);border:1px solid var(--purple);margin-top:14px}
+  .btn svg{width:20px;height:20px;fill:currentColor}
+  .contact-note{font-size:12px;color:var(--ink-soft);margin-top:20px;letter-spacing:.04em}
+
+  /* 页脚 */
+  footer{background:var(--purple-deep);color:#d9c9d3;padding:44px 0 38px;text-align:center}
+  .foot-logo{width:56px;height:68px;object-fit:contain;margin:0 auto 16px;opacity:.9}
+  .foot-brand{font-family:var(--serif);font-size:18px;letter-spacing:.2em;color:#fff}
+  .foot-en{font-family:var(--serif);font-size:10px;letter-spacing:.3em;color:var(--gold-light);margin-top:6px}
+  .foot-rule{width:36px;height:1px;background:rgba(216,182,87,.4);margin:22px auto}
+  .disclaimer{font-size:11px;line-height:1.9;color:#b9a6b2;max-width:520px;margin:0 auto;letter-spacing:.02em}
+  .copy{font-size:11px;color:#8f7a88;margin-top:20px}
+
+  /* 底部固定咨询条 */
+  .sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,253,249,.96);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(10px);display:flex;gap:10px;box-shadow:0 -4px 18px rgba(0,0,0,.05)}
+  .sticky-cta a{flex:1;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:24px;font-size:15px;letter-spacing:.06em}
+  .sticky-cta .wa{background:#25a86a;color:#fff}
+  .sticky-cta .msg{background:var(--purple);color:#fff}
+  .sticky-cta svg{width:18px;height:18px;fill:currentColor}
+  body{padding-bottom:74px}
+
+  @media(min-width:640px){
+    .hero h1{font-size:64px}
+    .product-flex{flex-direction:row;align-items:center;gap:48px}
+    .product-img,.product-info{flex:1}
+    .product-name{text-align:left}.product-sub{text-align:left}
+    .product-desc{text-align:left}
+    section{padding:96px 0}
+  }
+</style>
+</head>
+<body>
+
+<div class="langbar">
+  <button id="btn-tc" class="on" type="button">繁體</button>
+  <button id="btn-sc" type="button">简体</button>
+</div>
+
+<!-- Hero -->
+<header class="hero">
+  <img class="hero-bg" src="assets/heritage-bg.jpg" alt="">
+  <div class="hero-inner">
+    <img class="hero-logo" src="assets/logo.png" alt="趙氏女科">
+    <div class="hero-en" data-tc="ZHAO SHI NU KE · SINCE 1893" data-sc="ZHAO SHI NU KE · SINCE 1893">ZHAO SHI NU KE · SINCE 1893</div>
+    <h1 class="serif" data-tc="趙氏女科" data-sc="赵氏女科">趙氏女科</h1>
+    <div class="hero-rule"></div>
+    <div class="hero-tag serif" data-tc="源自一八九三 · 五代相傳" data-sc="源自一八九三 · 五代相传">源自一八九三 · 五代相傳</div>
+    <div class="hero-tag2" data-tc="百年草本養護技藝的傳承與實踐" data-sc="百年草本养护技艺的传承与实践">百年草本養護技藝的傳承與實踐</div>
+  </div>
+  <div class="hero-scroll"><span data-tc="向下探索" data-sc="向下探索">向下探索</span></div>
+</header>
+
+<!-- 品牌故事 -->
+<section class="story reveal">
+  <div class="wrap">
+    <div class="sec-kicker" data-tc="OUR STORY · 品牌故事" data-sc="OUR STORY · 品牌故事">OUR STORY · 品牌故事</div>
+    <h2 class="sec-title" data-tc="百年傳承　一脈相承" data-sc="百年传承　一脉相承">百年傳承　一脈相承</h2>
+    <div class="divider"></div>
+    <p class="story-lead" data-tc="趙氏女科源自 1893 年，五代相傳。一百多年來，專注於中國傳統草本養護技藝的傳承與實踐。從第一代到第五代，一代代人對傳統技藝的堅守，是趙氏女科最珍貴的根基。" data-sc="赵氏女科源自 1893 年，五代相传。一百多年来，专注于中国传统草本养护技艺的传承与实践。从第一代到第五代，一代代人对传统技艺的坚守，是赵氏女科最珍贵的根基。">趙氏女科源自 1893 年，五代相傳。一百多年來，專注於中國傳統草本養護技藝的傳承與實踐。從第一代到第五代，一代代人對傳統技藝的堅守，是趙氏女科最珍貴的根基。</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-num serif">1893</div><div class="stat-label" data-tc="起源之年" data-sc="起源之年">起源之年</div></div>
+      <div class="stat"><div class="stat-num serif" data-tc="五代" data-sc="五代">五代</div><div class="stat-label" data-tc="技藝相傳" data-sc="技艺相传">技藝相傳</div></div>
+      <div class="stat"><div class="stat-num serif">90<small>+</small></div><div class="stat-label" data-tc="連鎖門店" data-sc="连锁门店">連鎖門店</div></div>
+      <div class="stat"><div class="stat-num serif" data-tc="非遺" data-sc="非遗">非遺</div><div class="stat-label" data-tc="傳承技藝" data-sc="传承技艺">傳承技藝</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 五代传承 -->
+<section class="lineage reveal">
+  <div class="wrap">
+    <div class="sec-kicker" data-tc="FIVE GENERATIONS · 五代傳承" data-sc="FIVE GENERATIONS · 五代传承">FIVE GENERATIONS · 五代傳承</div>
+    <h2 class="sec-title" data-tc="五代相傳　技藝有序" data-sc="五代相传　技艺有序">五代相傳　技藝有序</h2>
+    <div class="divider"></div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-gen" data-tc="第一代" data-sc="第一代">第一代</div><div class="tl-name" data-tc="趙天倫" data-sc="赵天伦">趙天倫</div><div class="tl-note" data-tc="紮根傳統草本養護" data-sc="扎根传统草本养护">紮根傳統草本養護</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-gen" data-tc="第二代" data-sc="第二代">第二代</div><div class="tl-name" data-tc="趙允懷" data-sc="赵允怀">趙允懷</div><div class="tl-note" data-tc="承續家學　發揚技藝" data-sc="承续家学　发扬技艺">承續家學　發揚技藝</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-gen" data-tc="第三代" data-sc="第三代">第三代</div><div class="tl-name" data-tc="趙培江" data-sc="赵培江">趙培江</div><div class="tl-note" data-tc="潜心鑽研　技藝精進" data-sc="潜心钻研　技艺精进">潜心鑽研　技藝精進</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-gen" data-tc="第四代" data-sc="第四代">第四代</div><div class="tl-name" data-tc="趙保芸一脈" data-sc="赵保芸一脉">趙保芸一脈</div><div class="tl-note" data-tc="傳承發揚　走向更多人" data-sc="传承发扬　走向更多人">傳承發揚　走向更多人</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-gen" data-tc="第五代" data-sc="第五代">第五代</div><div class="tl-name" data-tc="王立新" data-sc="王立新">王立新</div><div class="tl-note" data-tc="守正創新　傳承不息" data-sc="守正创新　传承不息">守正創新　傳承不息</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 工艺 -->
+<section class="craft reveal">
+  <div class="wrap">
+    <div class="sec-kicker" data-tc="CRAFTSMANSHIP · 工藝理念" data-sc="CRAFTSMANSHIP · 工艺理念">CRAFTSMANSHIP · 工藝理念</div>
+    <h2 class="sec-title" data-tc="古法手工　草本為本" data-sc="古法手工　草本为本">古法手工　草本為本</h2>
+    <div class="divider"></div>
+    <div class="craft-grid">
+      <div class="craft-card"><div class="craft-ico serif" data-tc="承" data-sc="承">承</div><h3 data-tc="非遺技藝" data-sc="非遗技艺">非遺技藝</h3><p data-tc="傳承技藝列入非物質文化遺產，百年底蘊一脈相承。" data-sc="传承技艺列入非物质文化遗产，百年底蕴一脉相承。">傳承技藝列入非物質文化遺產，百年底蘊一脈相承。</p></div>
+      <div class="craft-card"><div class="craft-ico serif" data-tc="古" data-sc="古">古</div><h3 data-tc="古法泡製" data-sc="古法泡制">古法泡製</h3><p data-tc="循古法、純手工泡製，把所有心思慢慢熬進每一道工序。" data-sc="循古法、纯手工泡制，把所有心思慢慢熬进每一道工序。">循古法、純手工泡製，把所有心思慢慢熬進每一道工序。</p></div>
+      <div class="craft-card"><div class="craft-ico serif" data-tc="方" data-sc="方">方</div><h3 data-tc="草本配伍" data-sc="草本配伍">草本配伍</h3><p data-tc="匯集傳統女科組方智慧，講究配伍與平衡之道。" data-sc="汇集传统女科组方智慧，讲究配伍与平衡之道。">匯集傳統女科組方智慧，講究配伍與平衡之道。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 产品 -->
+<section class="product reveal">
+  <div class="wrap">
+    <div class="sec-kicker" data-tc="OUR PRODUCT · 產品理念" data-sc="OUR PRODUCT · 产品理念">OUR PRODUCT · 產品理念</div>
+    <div class="product-flex">
+      <img class="product-img" src="assets/product.png" alt="老黑膏 外用草本護理貼">
+      <div class="product-info">
+        <div class="product-name" data-tc="老黑膏" data-sc="老黑膏">老黑膏</div>
+        <div class="product-sub" data-tc="外用草本護理貼 · 穴位貼敷" data-sc="外用草本护理贴 · 穴位贴敷">外用草本護理貼 · 穴位貼敷</div>
+        <p class="product-desc" data-tc="匯集八大女科組方，循非遺古法、純手工泡製而成。外用貼敷，使用簡便——把百年傳承，做成日常裡一份簡單的守護。" data-sc="汇集八大女科组方，循非遗古法、纯手工泡制而成。外用贴敷，使用简便——把百年传承，做成日常里一份简单的守护。">匯集八大女科組方，循非遺古法、純手工泡製而成。外用貼敷，使用簡便——把百年傳承，做成日常裡一份簡單的守護。</p>
+        <div class="feat"><span class="feat-mark"></span><span class="feat-text" data-tc="外用貼敷 · 使用簡便" data-sc="外用贴敷 · 使用简便">外用貼敷 · 使用簡便</span></div>
+        <div class="feat"><span class="feat-mark"></span><span class="feat-text" data-tc="草本配伍 · 古法手工" data-sc="草本配伍 · 古法手工">草本配伍 · 古法手工</span></div>
+        <div class="feat"><span class="feat-mark"></span><span class="feat-text" data-tc="傳承工藝 · 百年底蘊" data-sc="传承工艺 · 百年底蕴">傳承工藝 · 百年底蘊</span></div>
+        <a class="btn btn-outline" href="#contact" style="margin-top:26px" data-tc="了解成分與使用方式" data-sc="了解成分与使用方式">了解成分與使用方式</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 理念 -->
+<section class="vision reveal">
+  <div class="wrap">
+    <div class="sec-kicker" data-tc="OUR VISION · 品牌理念" data-sc="OUR VISION · 品牌理念">OUR VISION · 品牌理念</div>
+    <h2 class="sec-title" data-tc="把東方養護理念　帶到東南亞" data-sc="把东方养护理念　带到东南亚">把東方養護理念　帶到東南亞</h2>
+    <div class="vision-rule"></div>
+    <p class="vision-text" data-tc="這一次，我們把這份東方的養護理念帶到東南亞，願與更多華人朋友相識。慢慢看，慢慢了解。" data-sc="这一次，我们把这份东方的养护理念带到东南亚，愿与更多华人朋友相识。慢慢看，慢慢了解。">這一次，我們把這份東方的養護理念帶到東南亞，願與更多華人朋友相識。慢慢看，慢慢了解。</p>
+  </div>
+</section>
+
+<!-- 联系 -->
+<section class="contact reveal" id="contact">
+  <div class="wrap">
+    <div class="contact-lead" data-tc="想了解我們的故事？" data-sc="想了解我们的故事？">想了解我們的故事？</div>
+    <p class="contact-desc" data-tc="歡迎私信我們，或到 WhatsApp 聊聊。關於成分、工藝與使用方式，我們慢慢說給你聽。" data-sc="欢迎私信我们，或到 WhatsApp 聊聊。关于成分、工艺与使用方式，我们慢慢说给你听。">歡迎私信我們，或到 WhatsApp 聊聊。關於成分、工藝與使用方式，我們慢慢說給你聽。</p>
+    <a class="btn btn-wa" id="wa-main" href="https://wa.me/8613361213373?text=%E5%97%8E%E5%A5%BD%EF%BC%8C%E6%83%B3%E4%BA%86%E8%A7%A3%E8%B5%B7%E6%B0%8F%E5%A5%B3%E7%A7%91%E7%9A%84%E6%95%85%E4%BA%8B%E8%88%87%E7%94%A2%E5%93%81%E8%B3%87%E6%96%99%E3%80%82">
+      <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.1h-.01a8.2 8.2 0 0 1-4.17-1.14l-.3-.18-3.11.82.83-3.03-.2-.31a8.18 8.18 0 0 1-1.26-4.35c0-4.52 3.68-8.19 8.2-8.19a8.15 8.15 0 0 1 8.19 8.19c0 4.52-3.67 8.19-8.19 8.19zm4.49-6.13c-.25-.12-1.45-.72-1.67-.8-.22-.08-.38-.12-.54.12-.16.25-.62.8-.76.96-.14.17-.28.19-.52.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.01-.38.11-.5.11-.11.25-.28.37-.42.12-.14.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.12-.54-1.3-.74-1.78-.19-.47-.39-.4-.54-.41h-.46c-.16 0-.42.06-.64.31-.22.25-.85.83-.85 2.02s.87 2.34.99 2.5c.12.17 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.45-.59 1.65-1.17.21-.58.21-1.07.14-1.17-.06-.11-.22-.17-.47-.29z"/></svg>
+      <span data-tc="WhatsApp 諮詢" data-sc="WhatsApp 咨询">WhatsApp 諮詢</span>
+    </a>
+    <a class="btn btn-outline" href="https://m.me/61595130245846" target="_blank" rel="noopener" data-tc="Facebook 私信我們" data-sc="Facebook 私信我们">Facebook 私信我們</a>
+    <div class="contact-note" data-tc="成分 · 工藝 · 使用方式　免費諮詢" data-sc="成分 · 工艺 · 使用方式　免费咨询">成分 · 工藝 · 使用方式　免費諮詢</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <img class="foot-logo" src="assets/logo.png" alt="">
+    <div class="foot-brand" data-tc="趙氏女科" data-sc="赵氏女科">趙氏女科</div>
+    <div class="foot-en">SINCE 1893 · FIVE GENERATIONS</div>
+    <div class="foot-rule"></div>
+    <p class="disclaimer" data-tc="本網站內容僅作品牌與傳統文化介紹。產品為外用草本護理用品，非藥品，不構成診斷、治療或醫療建議；如有不適，請諮詢專業人士。網站圖片僅作情境示意。" data-sc="本网站内容仅作品牌与传统文化介绍。产品为外用草本护理用品，非药品，不构成诊断、治疗或医疗建议；如有不适，请咨询专业人士。网站图片仅作情境示意。">本網站內容僅作品牌與傳統文化介紹。產品為外用草本護理用品，非藥品，不構成診斷、治療或醫療建議；如有不適，請諮詢專業人士。網站圖片僅作情境示意。</p>
+    <div class="copy">© 1893–2026 趙氏女科 · 版權所有</div>
+  </div>
+</footer>
+
+<!-- 底部固定咨询条 -->
+<div class="sticky-cta">
+  <a class="wa" id="wa-sticky" href="https://wa.me/8613361213373?text=%E5%97%8E%E5%A5%BD%EF%BC%8C%E6%83%B3%E4%BA%86%E8%A7%A3%E8%B5%B7%E6%B0%8F%E5%A5%B3%E7%A7%91%E7%9A%84%E6%95%85%E4%BA%8B%E8%88%87%E7%94%A2%E5%93%81%E8%B3%87%E6%96%99%E3%80%82">
+    <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.1h-.01a8.2 8.2 0 0 1-4.17-1.14l-.3-.18-3.11.82.83-3.03-.2-.31a8.18 8.18 0 0 1-1.26-4.35c0-4.52 3.68-8.19 8.2-8.19a8.15 8.15 0 0 1 8.19 8.19c0 4.52-3.67 8.19-8.19 8.19z"/></svg>
+    <span data-tc="WhatsApp 諮詢" data-sc="WhatsApp 咨询">WhatsApp 諮詢</span>
+  </a>
+  <a class="msg" href="#contact">
+    <svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
+    <span data-tc="了解更多" data-sc="了解更多">了解更多</span>
+  </a>
+</div>
+
+<script>
+  // ===== 配置区：替换 WhatsApp 号码后，全站按钮自动更新 =====
+  var WHATSAPP_NUMBER = "8613361213373"; // 请替换为你的号码（国家码+号码，不要空格或+）
+  var WA_TEXT = "您好，想了解赵氏女科的故事与产品资料。";
+  // =========================================================
+
+  // ===== WhatsApp 点击监控（计数器，统计页：wa-stats.html）=====
+  var WA_STATS_NS  = "zhaoshinvke";                       // 统计命名空间
+  var WA_STATS_API = "https://abacus.jasoncameron.dev";   // 计数服务
+  // ============================================================
+
+  var waURL = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(WA_TEXT);
+
+  function waPad(n){ return (n < 10 ? "0" : "") + n; }
+  function waDayKey(){
+    var d = new Date();
+    return "wa-day-" + d.getFullYear() + "-" + waPad(d.getMonth() + 1) + "-" + waPad(d.getDate());
+  }
+
+  // 打点：失败不阻塞跳转
+  function waCount(key){
+    var url = WA_STATS_API + "/hit/" + WA_STATS_NS + "/" + key + "?t=" + Date.now();
+    try{
+      return fetch(url, {mode:"cors", cache:"no-store", keepalive:true})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .catch(function(){ return null; });
+    }catch(e){ return Promise.resolve(null); }
+  }
+
+  // 一次点击同时记录：总量 / 按钮来源 / 当天
+  function waTrack(source){
+    return Promise.all([
+      waCount("wa-clicks-total"),
+      waCount("wa-clicks-" + source),
+      waCount(waDayKey())
+    ]);
+  }
+
+  function bindWaLink(id, source){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.href = waURL;
+    el.addEventListener("click", function(ev){
+      ev.preventDefault();
+      var jumped = false;
+      var jump = function(){
+        if(jumped) return;
+        jumped = true;
+        window.location.href = waURL;
+      };
+      var timer = setTimeout(jump, 900);  // 计数超时也照常跳转
+      waTrack(source).then(function(){ clearTimeout(timer); jump(); });
+    });
+  }
+
+  bindWaLink("wa-main", "main");      // 页面中部按钮
+  bindWaLink("wa-sticky", "sticky");  // 底部固定条
+
+  // 繁简切换
+  var btnTC=document.getElementById("btn-tc"),btnSC=document.getElementById("btn-sc");
+  function setLang(l){
+    document.querySelectorAll("[data-sc]").forEach(function(el){
+      el.textContent = (l==="sc") ? el.dataset.sc : el.dataset.tc;
+    });
+    document.documentElement.lang = (l==="sc")?"zh-CN":"zh-TW";
+    btnTC.classList.toggle("on",l!=="sc");
+    btnSC.classList.toggle("on",l==="sc");
+    try{localStorage.setItem("zsk-lang",l);}catch(e){}
+  }
+  btnTC.addEventListener("click",function(){setLang("tc");});
+  btnSC.addEventListener("click",function(){setLang("sc");});
+
+  // 滚动淡入
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add("show");io.unobserve(e.target);}});
+  },{threshold:.12});
+  document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+
+  // 记住语言选择
+  try{var saved=localStorage.getItem("zsk-lang");if(saved==="sc")setLang("sc");}catch(e){}
+</script>
+</body>
+</html>
