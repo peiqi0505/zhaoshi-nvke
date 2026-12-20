@@ -182,15 +182,23 @@
   .craft-card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(61,24,47,.12)}
 
   /* 版块背景：中藥材 · 中醫醫館 */
-  section{background-size:cover;background-position:center;background-repeat:no-repeat;position:relative}
-  .story{background-image:linear-gradient(180deg,rgba(255,253,249,.95) 0%,rgba(255,253,249,.87) 45%,rgba(255,253,249,.95) 100%),url("assets/bg-cabinet.jpg")}
-  .lineage{background-image:linear-gradient(180deg,rgba(247,242,234,.95) 0%,rgba(247,242,234,.86) 45%,rgba(247,242,234,.95) 100%),url("assets/bg-clinic.jpg")}
-  .craft{background-image:linear-gradient(180deg,rgba(239,230,216,.94) 0%,rgba(239,230,216,.85) 45%,rgba(239,230,216,.94) 100%),url("assets/bg-craft.jpg")}
-  .product{background-image:linear-gradient(180deg,rgba(255,253,249,.96) 0%,rgba(255,253,249,.88) 45%,rgba(255,253,249,.96) 100%),url("assets/bg-gao.jpg")}
-  .steps-sec{background-image:linear-gradient(180deg,rgba(239,230,216,.94) 0%,rgba(239,230,216,.86) 45%,rgba(239,230,216,.94) 100%),url("assets/bg-desk.jpg")}
-  .vision{background-image:linear-gradient(180deg,rgba(61,24,47,.93) 0%,rgba(92,37,73,.87) 100%),url("assets/bg-craft.jpg")}
-  .contact{background-image:linear-gradient(180deg,rgba(247,242,234,.96) 0%,rgba(247,242,234,.88) 45%,rgba(247,242,234,.96) 100%),url("assets/bg-herbs.jpg")}
-  footer{background-image:linear-gradient(180deg,rgba(61,24,47,.97) 0%,rgba(61,24,47,.99) 100%),url("assets/bg-clinic.jpg");background-size:cover;background-position:center}
+  section{position:relative}
+  footer{position:relative}
+  section:before,footer:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:var(--bg) center/cover no-repeat;opacity:.34;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 13%,#000 87%,transparent 100%);
+    mask-image:linear-gradient(180deg,transparent 0%,#000 13%,#000 87%,transparent 100%)}
+  section>*,footer>*{position:relative;z-index:1}
+  .story{--bg:url("assets/bg-cabinet.jpg")}
+  .lineage{--bg:url("assets/bg-clinic.jpg")}
+  .craft{--bg:url("assets/bg-craft.jpg")}
+  .product{--bg:url("assets/bg-gao.jpg")}
+  .steps-sec{--bg:url("assets/bg-desk.jpg")}
+  .vision{--bg:url("assets/bg-cabinet.jpg")}
+  .vision:before{opacity:.26}
+  .contact{--bg:url("assets/bg-herbs.jpg");}
+  footer{--bg:url("assets/bg-clinic.jpg")}
+  footer:before{opacity:.16}
   @media(min-width:640px){
     .hero h1{font-size:64px}
     .product-flex{flex-direction:row;align-items:center;gap:48px}
