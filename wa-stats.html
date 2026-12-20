@@ -175,6 +175,11 @@
     try{
       var r = await fetch(API + "/get/" + NS + "/" + key + "?t=" + Date.now(), {cache:"no-store", signal: ctrl.signal});
       if(r.status === 404) return 0;
+      if(r.status === 429){                       // 被限流：等一下再试一次
+        await new Promise(function(res){ setTimeout(res, 1200); });
+        r = await fetch(API + "/get/" + NS + "/" + key + "?t=" + Date.now() + "r", {cache:"no-store", signal: ctrl.signal});
+        if(r.status === 404) return 0;
+      }
       if(!r.ok) return null;
       var j = await r.json();
       return typeof j.value === "number" ? j.value : 0;
@@ -260,7 +265,8 @@
   function renderLabels(days){
     document.getElementById("xlabels").innerHTML = days.map(function(x, i){
       var isLast = (i === days.length - 1);
-      var hide = (!isLast && i % 2 !== 0) ? " hide" : "";
+      var show = isLast || (i % 3 === 0 && i <= days.length - 4);
+      var hide = show ? "" : " hide";
       return '<i class="' + (isLast ? "on" : "") + hide + '">' + pad(x.d.getMonth()+1) + "/" + pad(x.d.getDate()) + '</i>';
     }).join("");
   }
@@ -313,10 +319,10 @@
     renderChart(vals);
     renderLabels(days);
 
-    var maxV = Math.max.apply(null, vals.concat([1]));
-    var peakIdx = vals.indexOf(maxV);
-    document.getElementById("peak").textContent = maxV > 0
-      ? "峰值 " + maxV + " 次 · " + pad(days[peakIdx].d.getMonth()+1) + "/" + pad(days[peakIdx].d.getDate())
+    var rawMax = Math.max.apply(null, vals);
+    var peakIdx = vals.indexOf(rawMax);
+    document.getElementById("peak").textContent = (rawMax > 0 && peakIdx >= 0)
+      ? "峰值 " + rawMax + " 次 · " + pad(days[peakIdx].d.getMonth()+1) + "/" + pad(days[peakIdx].d.getDate())
       : "暂无数据";
 
     var sumBtn = (main || 0) + (sticky || 0);
