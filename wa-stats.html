@@ -177,22 +177,33 @@
     try{ if(typeof v === "number") localStorage.setItem("zsk-stat-" + k, String(v)); }catch(e){}
   }
 
-  async function get(key){
+  async function fetchOnce(key){
     var ctrl = new AbortController();
     var timer = setTimeout(function(){ ctrl.abort(); }, 8000);
     try{
-      var r = await fetch(API + "/get/" + NS + "/" + key + "?t=" + Date.now(), {cache:"no-store", signal: ctrl.signal});
-      if(r.status === 404) { cacheSet(key, 0); return 0; }
-      if(!r.ok) return cacheGet(key);
+      var r = await fetch(API + "/get/" + NS + "/" + key + "?t=" + Date.now() + "-" + Math.floor(Math.random()*1e6),
+                          {cache:"no-store", signal: ctrl.signal});
+      if(r.status === 404){ cacheSet(key, 0); return 0; }
+      if(!r.ok) return null;
       var j = await r.json();
       var v = (typeof j.value === "number") ? j.value : 0;
       cacheSet(key, v);
       return v;
     }catch(e){
-      return cacheGet(key);
+      return null;
     }finally{
       clearTimeout(timer);
     }
+  }
+
+  async function get(key){
+    var v = await fetchOnce(key);
+    if(v === null){                       // 偶发网络中断：等一会儿再试一次
+      await sleep(350);
+      v = await fetchOnce(key);
+    }
+    if(v === null) v = cacheGet(key);
+    return (v === null) ? 0 : v;
   }
 
   function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
