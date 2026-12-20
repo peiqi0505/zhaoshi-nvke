@@ -2,88 +2,172 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>WhatsApp 跳转统计 · 赵氏女科</title>
+<meta name="theme-color" content="#2a1122">
+<title>WhatsApp 跳转看板 · 赵氏女科</title>
 <style>
   :root{
-    --purple:#5c2549;--purple-deep:#3d182f;--gold:#b8912f;--gold-light:#d8b657;
-    --ink:#241d20;--ink-soft:#77706f;--cream:#f7f2ea;--paper:#fffdf9;--line:rgba(92,37,73,.14);
-    --green:#25a86a;
+    --gold:#d8b657;--gold-deep:#b8912f;--gold-dim:rgba(216,182,87,.22);
+    --purple:#6b2b56;--purple-soft:#8d3f72;--wine:#2a1122;
+    --text:#f6eee6;--text-2:#c7b3c0;--text-3:#8d7c88;
+    --card:rgba(255,255,255,.045);--edge:rgba(255,255,255,.09);
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;padding:32px 16px 60px}
-  .box{max-width:680px;margin:0 auto}
-  header{text-align:center;margin-bottom:26px}
-  .kicker{font-size:11px;letter-spacing:.28em;color:var(--gold);text-transform:uppercase}
-  h1{font-size:24px;letter-spacing:.06em;color:var(--purple-deep);margin-top:8px;font-weight:600}
-  .sub{font-size:12.5px;color:var(--ink-soft);margin-top:8px}
-  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 16px;text-align:center;box-shadow:0 6px 20px rgba(61,24,47,.05)}
-  .card.big{grid-column:1 / -1;background:linear-gradient(160deg,var(--purple-deep),var(--purple));border:0;color:#fff}
-  .card.big .num{color:#fff}
-  .num{font-size:42px;line-height:1.1;font-weight:600;color:var(--purple);font-variant-numeric:tabular-nums}
-  .card.big .num{font-size:60px;letter-spacing:.02em}
-  .lbl{font-size:12.5px;color:var(--ink-soft);margin-top:10px;letter-spacing:.08em}
-  .card.big .lbl{color:#e3cdd9}
-  .tag{display:inline-block;font-size:11px;color:var(--gold-light);border:1px solid rgba(216,182,87,.45);border-radius:20px;padding:2px 10px;margin-bottom:14px;letter-spacing:.12em}
-  .panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 18px;margin-top:14px}
-  .panel h2{font-size:14px;letter-spacing:.1em;color:var(--purple-deep);font-weight:600;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
-  .panel h2 span{font-size:11.5px;color:var(--ink-soft);letter-spacing:0;font-weight:400}
-  .row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:13px}
-  .row .d{width:88px;color:var(--ink-soft);font-variant-numeric:tabular-nums;flex:0 0 auto;white-space:nowrap}
-  .row .bar{flex:1;height:16px;background:#f0e8dc;border-radius:8px;overflow:hidden}
-  .row .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--purple-soft,#7b3a63));border-radius:8px;transition:width .5s}
-  .row .v{width:44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--purple-deep);font-weight:600}
-  .row.today .d{color:var(--purple);font-weight:600}
-  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;font-size:12px;color:var(--ink-soft)}
-  button{border:1px solid var(--line);background:var(--paper);color:var(--purple);border-radius:22px;padding:9px 18px;font-size:13px;cursor:pointer;letter-spacing:.06em}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    color:var(--text);min-height:100vh;padding:26px 16px 40px;overflow-x:hidden;
+    background:
+      radial-gradient(1100px 520px at 78% -12%,rgba(141,63,114,.55),transparent 62%),
+      radial-gradient(760px 420px at 8% 4%,rgba(184,145,47,.16),transparent 58%),
+      linear-gradient(178deg,#31152a 0%,#22101c 48%,#190c17 100%);
+    background-attachment:fixed;
+  }
+  .box{max-width:700px;margin:0 auto}
+
+  /* 头部 */
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+  .brand img{width:26px;height:32px;object-fit:contain;opacity:.95}
+  .brand .bt{font-size:12px;letter-spacing:.24em;color:var(--gold);text-transform:uppercase}
+  .brand .bs{font-size:11.5px;color:var(--text-3);margin-top:2px;letter-spacing:.06em}
+  h1{font-size:27px;line-height:1.2;letter-spacing:.02em;font-weight:600;margin-bottom:6px}
+  h1 em{font-style:normal;background:linear-gradient(100deg,#f0d9a0,var(--gold) 55%,#a8832a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:12.5px;color:var(--text-2);letter-spacing:.04em}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 12px}
+  .kpi{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px 16px 14px;backdrop-filter:blur(10px)}
+  .kpi.hero{grid-column:1 / -1;position:relative;overflow:hidden;
+    background:linear-gradient(150deg,rgba(141,63,114,.42),rgba(42,17,34,.75) 62%);
+    border-color:var(--gold-dim);padding:22px 20px 18px}
+  .kpi.hero:after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(320px 160px at 88% 0%,rgba(216,182,87,.20),transparent 70%)}
+  .klabel{font-size:11.5px;letter-spacing:.18em;color:var(--text-3);text-transform:uppercase}
+  .kpi.hero .klabel{color:var(--gold)}
+  .knum{font-size:30px;line-height:1.05;font-weight:600;margin-top:8px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .kpi.hero .knum{font-size:62px;font-weight:600;
+    background:linear-gradient(180deg,#fff6e4,#e9cf90 62%,#c49f3c);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .kfoot{font-size:11.5px;color:var(--text-3);margin-top:9px;letter-spacing:.03em}
+  .kfoot b{color:var(--gold);font-weight:500}
+  .up{color:#63d69b}.down{color:#e8899c}
+
+  /* 面板 */
+  .panel{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:18px 16px 14px;margin-top:12px;backdrop-filter:blur(10px)}
+  .ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+  .ph h2{font-size:14px;font-weight:600;letter-spacing:.1em;color:var(--text)}
+  .ph span{font-size:11.5px;color:var(--text-3);letter-spacing:.02em}
+  #chartWrap svg{display:block;width:100%;height:auto;overflow:visible}
+  .xlabels{display:flex;justify-content:space-between;margin-top:8px;overflow:hidden}
+  .xlabels i{font-style:normal;font-size:9.5px;color:var(--text-3);flex:1 1 0;min-width:0;text-align:center;letter-spacing:0;white-space:nowrap}
+  .xlabels i.on{color:var(--gold)}
+  .xlabels i.hide{visibility:hidden}
+
+  /* 按钮来源 */
+  .splitbar{display:flex;height:12px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.07);margin:4px 0 16px}
+  .splitbar i{display:block;height:100%;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .splitbar .a{background:linear-gradient(90deg,#e6c777,#c9a23f)}
+  .splitbar .b{background:linear-gradient(90deg,#8d3f72,#5c2549)}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .legend div{display:flex;flex-direction:column;gap:3px}
+  .legend b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+  .legend span{font-size:11.5px;color:var(--text-3);letter-spacing:.04em}
+  .legend em{font-style:normal;font-size:12px;color:var(--gold);letter-spacing:.04em}
+  .legend .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
+
+  /* 空状态 */
+  .empty{display:none;margin-top:12px;border:1px dashed var(--gold-dim);border-radius:14px;padding:16px 16px;
+    font-size:12.5px;line-height:1.8;color:var(--text-2);background:rgba(216,182,87,.05)}
+  .empty b{color:var(--gold);font-weight:500}
+
+  /* 底部 */
+  footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px}
+  .state{font-size:11.5px;color:var(--text-3);display:flex;align-items:center;gap:7px;letter-spacing:.03em}
+  .live{width:6px;height:6px;border-radius:50%;background:#63d69b;box-shadow:0 0 0 0 rgba(99,214,155,.55);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(99,214,155,.5)}70%{box-shadow:0 0 0 7px rgba(99,214,155,0)}100%{box-shadow:0 0 0 0 rgba(99,214,155,0)}}
+  button{border:1px solid var(--gold-dim);background:rgba(216,182,87,.10);color:var(--gold);
+    border-radius:20px;padding:9px 18px;font-size:12.5px;cursor:pointer;letter-spacing:.08em;
+    font-family:inherit;transition:background .2s,transform .15s}
+  button:hover{background:rgba(216,182,87,.18)}
   button:active{transform:scale(.97)}
-  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:middle}
-  .empty{padding:26px 0;text-align:center;color:var(--ink-soft);font-size:13px}
+  .footnote{margin-top:22px;font-size:10.5px;line-height:1.9;color:#6f5f6b;letter-spacing:.02em}
 </style>
 </head>
 <body>
 <div class="box">
-  <header>
-    <div class="kicker">WHATSAPP CLICK TRACKING</div>
-    <h1>WhatsApp 跳转统计</h1>
-    <div class="sub">赵氏女科落地页 · 每 30 秒自动刷新</div>
-  </header>
-
-  <div class="cards">
-    <div class="card big">
-      <div class="tag">累计跳转</div>
-      <div class="num" id="total">—</div>
-      <div class="lbl">所有 WhatsApp 按钮点击次数</div>
-    </div>
-    <div class="card">
-      <div class="num" id="main">—</div>
-      <div class="lbl">页面中部按钮</div>
-    </div>
-    <div class="card">
-      <div class="num" id="sticky">—</div>
-      <div class="lbl">底部悬浮条按钮</div>
+  <div class="brand">
+    <img src="assets/logo.png" alt="">
+    <div>
+      <div class="bt">Zhao Shi Nu Ke · Console</div>
+      <div class="bs">赵氏女科 · 投放看板</div>
     </div>
   </div>
 
-  <div class="panel">
-    <h2>近 14 天 <span id="today-label"></span></h2>
-    <div id="days"><div class="empty">读取中…</div></div>
+  <h1>WhatsApp <em>跳转数据</em></h1>
+  <div class="sub">客户每点一次 WhatsApp，这里就会 +1</div>
+
+  <section class="kpis">
+    <div class="kpi hero">
+      <div class="klabel">累计跳转</div>
+      <div class="knum" id="total" data-v="0">0</div>
+      <div class="kfoot" id="delta">今日 0 · 昨日 0</div>
+    </div>
+    <div class="kpi">
+      <div class="klabel">今日</div>
+      <div class="knum" id="today" data-v="0">0</div>
+      <div class="kfoot" id="todaySub">—</div>
+    </div>
+    <div class="kpi">
+      <div class="klabel">昨日</div>
+      <div class="knum" id="yest" data-v="0">0</div>
+      <div class="kfoot" id="yestSub">—</div>
+    </div>
+    <div class="kpi" style="grid-column:1 / -1">
+      <div class="klabel">近 7 天合计</div>
+      <div class="knum" id="week" data-v="0">0</div>
+      <div class="kfoot" id="weekSub">日均 0</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><h2>近 14 天走势</h2><span id="peak">—</span></div>
+    <div id="chartWrap"></div>
+    <div class="xlabels" id="xlabels"></div>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><h2>按钮来源</h2><span>哪个位置更有效</span></div>
+    <div class="splitbar"><i class="a" id="barMain" style="width:0%"></i><i class="b" id="barSticky" style="width:0%"></i></div>
+    <div class="legend">
+      <div><b id="vMain">0</b><span><i class="dot" style="background:#d8b657"></i>页面中部按钮</span><em id="pMain">0%</em></div>
+      <div><b id="vSticky">0</b><span><i class="dot" style="background:#8d3f72"></i>底部悬浮条</span><em id="pSticky">0%</em></div>
+    </div>
+  </section>
+
+  <div class="empty" id="emptyHint">
+    <b>还没有真实点击。</b><br>把落地页链接放进 FB 广告或主页后，客户每点一次 WhatsApp 按钮，这里就会实时 +1，方便你判断素材和按钮位置哪个更有效。
   </div>
 
-  <div class="foot">
-    <span><span class="dot"></span><span id="status">已连接</span></span>
+  <footer>
+    <div class="state"><span class="live"></span><span id="status">连接中…</span></div>
     <button id="refresh" type="button">立即刷新</button>
+  </footer>
+
+  <div class="footnote">
+    数据每 30 秒自动更新，只统计 WhatsApp 按钮点击，不含页面浏览量。<br>
+    跳转若被浏览器拦截，点击仍会被记录。
   </div>
 </div>
 
 <script>
-  var NS  = "zhaoshinvke";
+  var NS = "zhaoshinvke";
   var API = "https://abacus.jasoncameron.dev";
+  var REFRESH_MS = 30000;
 
   function pad(n){ return (n < 10 ? "0" : "") + n; }
-  function dayKey(d){ return "wa-day-" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function dayKey(d){ return "wa-day-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+  function fmt(n){ return (n === null || n === undefined) ? "—" : n.toLocaleString("zh-CN"); }
 
   async function get(key){
     try{
@@ -94,45 +178,187 @@
       return typeof j.value === "number" ? j.value : 0;
     }catch(e){ return null; }
   }
-  function fmt(n){ return (n === null || n === undefined) ? "—" : n.toLocaleString("zh-CN"); }
+
+  // 数字滚动
+  function countUp(el, to){
+    var from = Number(el.dataset.v || 0);
+    if(to === null || to === undefined){ el.textContent = "—"; return; }
+    if(from === to){ el.textContent = fmt(to); return; }
+    var t0 = performance.now(), dur = 620;
+    function step(t){
+      var p = Math.min(1, (t - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(from + (to - from) * e));
+      if(p < 1) requestAnimationFrame(step); else el.dataset.v = to;
+    }
+    el.dataset.v = from;
+    requestAnimationFrame(step);
+  }
+
+  // 折线区域图
+  function renderChart(vals){
+    var W = 700, H = 210, PT = 16, PB = 16;
+    var max = Math.max.apply(null, vals.concat([1]));
+    var n = vals.length;
+    var step = W / (n - 1);
+    var pts = vals.map(function(v, i){
+      var x = i * step;
+      var y = H - PB - (v / max) * (H - PT - PB);
+      return [Math.round(x*10)/10, Math.round(y*10)/10];
+    });
+    var line = pts.map(function(p, i){ return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" ");
+    var area = line + " L" + W + " " + (H - PB) + " L0 " + (H - PB) + " Z";
+
+    var grid = "";
+    for(var g = 0; g <= 3; g++){
+      var gy = PT + (H - PT - PB) * (g / 3);
+      grid += '<line x1="0" y1="' + gy.toFixed(1) + '" x2="' + W + '" y2="' + gy.toFixed(1) +
+              '" stroke="rgba(255,255,255,.065)" stroke-width="1" stroke-dasharray="3 5"/>';
+    }
+
+    var dots = pts.map(function(p, i){
+      var isToday = (i === n - 1);
+      var r = isToday ? 4.5 : 3;
+      var fill = isToday ? "#f0d9a0" : "#2a1122";
+      var stroke = isToday ? "#f0d9a0" : "#c9a23f";
+      return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" fill="' + fill +
+             '" stroke="' + stroke + '" stroke-width="1.6"><title>' + fmt(vals[i]) + ' 次</title></circle>';
+    }).join("");
+
+    var allZero = Math.max.apply(null, vals) === 0;
+    var hint = allZero
+      ? '<text x="' + (W/2) + '" y="' + (H/2 - 6) + '" text-anchor="middle" fill="rgba(246,238,230,.26)" ' +
+        'font-size="13" letter-spacing="3">等待第一个点击</text>'
+      : '';
+
+    document.getElementById("chartWrap").innerHTML =
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="近 14 天跳转走势">' +
+        '<defs>' +
+          '<linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#d8b657" stop-opacity=".42"/>' +
+            '<stop offset="70%" stop-color="#8d3f72" stop-opacity=".10"/>' +
+            '<stop offset="100%" stop-color="#8d3f72" stop-opacity="0"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="lg" x1="0" y1="0" x2="1" y2="0">' +
+            '<stop offset="0%" stop-color="#a8832a"/><stop offset="55%" stop-color="#e6c777"/><stop offset="100%" stop-color="#f0d9a0"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+        grid +
+        '<path d="' + area + '" fill="url(#ag)"/>' +
+        '<path d="' + line + '" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' +
+        dots +
+        hint +
+      '</svg>';
+  }
+
+  function renderLabels(days){
+    document.getElementById("xlabels").innerHTML = days.map(function(x, i){
+      var isLast = (i === days.length - 1);
+      var hide = (!isLast && i % 2 !== 0) ? " hide" : "";
+      return '<i class="' + (isLast ? "on" : "") + hide + '">' + pad(x.d.getMonth()+1) + "/" + pad(x.d.getDate()) + '</i>';
+    }).join("");
+  }
+
+  var timer = null, tick = null, nextAt = 0;
 
   async function load(){
     document.getElementById("status").textContent = "读取中…";
-    var total  = await get("wa-clicks-total");
-    var main   = await get("wa-clicks-main");
-    var sticky = await get("wa-clicks-sticky");
 
-    document.getElementById("total").textContent  = fmt(total);
-    document.getElementById("main").textContent   = fmt(main);
-    document.getElementById("sticky").textContent = fmt(sticky);
-
-    var days = [], today = new Date();
-    for(var i = 0; i < 14; i++){
-      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
-      days.push({d: d, key: dayKey(d)});
+    var days = [], base = new Date();
+    for(var i = 13; i >= 0; i--){
+      days.push({d: new Date(base.getFullYear(), base.getMonth(), base.getDate() - i)});
     }
-    var vals = await Promise.all(days.map(function(x){ return get(x.key); }));
-    var max = Math.max.apply(null, vals.concat([1]));
 
-    document.getElementById("today-label").textContent = "今天 " + pad(today.getMonth()+1) + "/" + pad(today.getDate());
-    var html = "";
-    days.forEach(function(x, i){
-      var v = vals[i];
-      var w = v ? Math.max(3, Math.round(v / max * 100)) : 0;
-      var lbl = pad(x.d.getMonth()+1) + "/" + pad(x.d.getDate());
-      html += '<div class="row' + (i === 0 ? ' today' : '') + '">' +
-                '<span class="d">' + lbl + (i === 0 ? ' 今天' : '') + '</span>' +
-                '<span class="bar"><i style="width:' + w + '%"></i></span>' +
-                '<span class="v">' + fmt(v) + '</span>' +
-              '</div>';
-    });
-    document.getElementById("days").innerHTML = html;
-    document.getElementById("status").textContent = "已连接 · " + new Date().toLocaleTimeString("zh-CN", {hour12:false});
+    var res = await Promise.all([
+      get("wa-clicks-total"), get("wa-clicks-main"), get("wa-clicks-sticky")
+    ].concat(days.map(function(x){ return get(dayKey(x.d)); })));
+
+    var total = res[0], main = res[1], sticky = res[2];
+    var vals = res.slice(3).map(function(v){ return v === null ? 0 : v; });
+    var failed = (total === null);
+
+    var today = vals[vals.length - 1] || 0;
+    var yest  = vals[vals.length - 2] || 0;
+    var weekArr = vals.slice(-7);
+    var week = weekArr.reduce(function(a, b){ return a + b; }, 0);
+
+    countUp(document.getElementById("total"), total);
+    countUp(document.getElementById("today"), today);
+    countUp(document.getElementById("yest"), yest);
+    countUp(document.getElementById("week"), week);
+
+    var dEl = document.getElementById("delta");
+    if(total === 0){
+      dEl.innerHTML = "今日 <b>0</b> · 昨日 <b>0</b>";
+    }else if(yest === 0){
+      dEl.innerHTML = "今日 <b>" + today + "</b> · 昨日 0（<span class='up'>新增</span>）";
+    }else{
+      var rate = Math.round((today - yest) / yest * 100);
+      var cls = rate >= 0 ? "up" : "down";
+      var sign = rate >= 0 ? "+" : "";
+      dEl.innerHTML = "今日 <b>" + today + "</b> · 昨日 " + yest +
+        "（<span class='" + cls + "'>" + sign + rate + "%</span>）";
+    }
+
+    document.getElementById("todaySub").textContent = "截至 " + pad(new Date().getHours()) + ":" + pad(new Date().getMinutes());
+    document.getElementById("yestSub").textContent = pad(days[days.length-2].d.getMonth()+1) + "/" + pad(days[days.length-2].d.getDate()) + " 全天";
+    document.getElementById("weekSub").textContent = "日均 " + (Math.round(week / 7 * 10) / 10);
+
+    renderChart(vals);
+    renderLabels(days);
+
+    var maxV = Math.max.apply(null, vals.concat([1]));
+    var peakIdx = vals.indexOf(maxV);
+    document.getElementById("peak").textContent = maxV > 0
+      ? "峰值 " + maxV + " 次 · " + pad(days[peakIdx].d.getMonth()+1) + "/" + pad(days[peakIdx].d.getDate())
+      : "暂无数据";
+
+    var sumBtn = (main || 0) + (sticky || 0);
+    var pm = sumBtn ? Math.round((main || 0) / sumBtn * 100) : 0;
+    var ps = sumBtn ? 100 - pm : 0;
+    document.getElementById("vMain").textContent = fmt(main);
+    document.getElementById("vSticky").textContent = fmt(sticky);
+    document.getElementById("pMain").textContent = pm + "%";
+    document.getElementById("pSticky").textContent = ps + "%";
+    document.getElementById("barMain").style.width = (sumBtn ? pm : 50) + "%";
+    document.getElementById("barSticky").style.width = (sumBtn ? ps : 50) + "%";
+    document.getElementById("barMain").style.opacity = sumBtn ? 1 : .28;
+    document.getElementById("barSticky").style.opacity = sumBtn ? 1 : .28;
+
+    document.getElementById("emptyHint").style.display = (total === 0) ? "block" : "none";
+
+    var st = document.getElementById("status");
+    if(failed){
+      st.textContent = "连接失败，稍后自动重试";
+    }else{
+      var now = new Date();
+      st.textContent = "已连接 · 更新于 " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    }
+
+    nextAt = Date.now() + REFRESH_MS;
   }
 
-  document.getElementById("refresh").addEventListener("click", load);
+  function startCountdown(){
+    if(tick) clearInterval(tick);
+    tick = setInterval(function(){
+      var left = Math.max(0, Math.round((nextAt - Date.now()) / 1000));
+      var st = document.getElementById("status");
+      if(st.textContent.indexOf("已连接") === 0){
+        var now = new Date();
+        st.textContent = "已连接 · " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + " · " + left + "s 后刷新";
+      }
+    }, 1000);
+  }
+
+  function schedule(){
+    if(timer) clearInterval(timer);
+    timer = setInterval(load, REFRESH_MS);
+  }
+
+  document.getElementById("refresh").addEventListener("click", function(){ load(); });
   load();
-  setInterval(load, 30000);
+  startCountdown();
+  schedule();
 </script>
 </body>
 </html>
