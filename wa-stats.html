@@ -170,13 +170,19 @@
   function fmt(n){ return (n === null || n === undefined) ? "—" : n.toLocaleString("zh-CN"); }
 
   async function get(key){
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, 4500);
     try{
-      var r = await fetch(API + "/get/" + NS + "/" + key + "?t=" + Date.now(), {cache:"no-store"});
+      var r = await fetch(API + "/get/" + NS + "/" + key + "?t=" + Date.now(), {cache:"no-store", signal: ctrl.signal});
       if(r.status === 404) return 0;
       if(!r.ok) return null;
       var j = await r.json();
       return typeof j.value === "number" ? j.value : 0;
-    }catch(e){ return null; }
+    }catch(e){
+      return null;
+    }finally{
+      clearTimeout(timer);
+    }
   }
 
   // 数字滚动
@@ -261,7 +267,7 @@
 
   var timer = null, tick = null, nextAt = 0;
 
-  async function load(){
+  async function loadInner(){
     document.getElementById("status").textContent = "读取中…";
 
     var days = [], base = new Date();
@@ -336,6 +342,14 @@
     }
 
     nextAt = Date.now() + REFRESH_MS;
+  }
+
+  async function load(){
+    try{
+      await loadInner();
+    }catch(e){
+      document.getElementById("status").textContent = "加载失败，点「立即刷新」重试";
+    }
   }
 
   function startCountdown(){
