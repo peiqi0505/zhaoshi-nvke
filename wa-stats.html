@@ -164,66 +164,63 @@
   var NS = "zhaoshinvke";
   var API = "https://abacus.jasoncameron.dev";
   var REFRESH_MS = 30000;
+  var busy = false, nextAt = 0, timer = null, tick = null;
 
   function pad(n){ return (n < 10 ? "0" : "") + n; }
-  function dayKey(d){ return "wa-day-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
   function fmt(n){ return (n === null || n === undefined) ? "—" : n.toLocaleString("zh-CN"); }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function $(id){ return document.getElementById(id); }
+  function dayKey(d){ return "wa-day-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
 
-  // 上一次成功值做兜底，网络抖动时不会闪成 0
+  var days = (function(){
+    var out = [], base = new Date();
+    for(var i = 13; i >= 0; i--) out.push(new Date(base.getFullYear(), base.getMonth(), base.getDate() - i));
+    return out;
+  })();
+  var DAY_KEYS = days.map(dayKey);
+
+  // 上次结果做本地缓存：网络慢时先显示上次数字，不会一片空白
   function cacheGet(k){
-    try{ var v = localStorage.getItem("zsk-stat-" + k); return (v === null ? null : Number(v)); }catch(e){ return null; }
+    try{ var v = localStorage.getItem("zsk2-" + k); return (v === null ? null : Number(v)); }catch(e){ return null; }
   }
   function cacheSet(k, v){
-    try{ if(typeof v === "number") localStorage.setItem("zsk-stat-" + k, String(v)); }catch(e){}
+    try{ if(typeof v === "number" && isFinite(v)) localStorage.setItem("zsk2-" + k, String(v)); }catch(e){}
   }
 
-  async function fetchOnce(key){
-    var ctrl = new AbortController();
-    var timer = setTimeout(function(){ ctrl.abort(); }, 8000);
-    try{
-      var r = await fetch(API + "/get/" + NS + "/" + key + "?t=" + Date.now() + "-" + Math.floor(Math.random()*1e6),
-                          {cache:"no-store", signal: ctrl.signal});
-      if(r.status === 404){ cacheSet(key, 0); return 0; }
-      if(!r.ok) return null;
-      var j = await r.json();
-      var v = (typeof j.value === "number") ? j.value : 0;
-      cacheSet(key, v);
-      return v;
-    }catch(e){
-      return null;
-    }finally{
-      clearTimeout(timer);
-    }
+  function fetchOnce(key){
+    return new Promise(function(resolve){
+      var settled = false, ctrl = new AbortController();
+      var finish = function(v){ if(!settled){ settled = true; resolve(v); } };
+      var timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 12000);
+      fetch(API + "/get/" + NS + "/" + key + "?t=" + Date.now() + "-" + Math.floor(Math.random()*1e6),
+            {cache:"no-store", signal: ctrl.signal})
+        .then(function(r){
+          if(r.status === 404){ clearTimeout(timer); finish(0); return null; }
+          if(!r.ok){ clearTimeout(timer); finish(null); return null; }
+          return r.json().then(function(j){
+            clearTimeout(timer);
+            finish(typeof j.value === "number" ? j.value : 0);
+          });
+        })
+        .catch(function(){ clearTimeout(timer); finish(null); });
+    });
   }
 
   async function get(key){
     var v = await fetchOnce(key);
-    if(v === null){                       // 偶发网络中断：等一会儿再试一次
-      await sleep(350);
+    if(v === null){                     // 偶尔失败：再试一次
+      await sleep(300);
       v = await fetchOnce(key);
     }
-    if(v === null) v = cacheGet(key);
-    return (v === null) ? 0 : v;
-  }
-
-  function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
-
-  // 分批读取：既快，也不会因为一次并发太多被中断
-  async function getMany(keys){
-    var out = [], i, batch, part;
-    for(i = 0; i < keys.length; i += 5){
-      batch = keys.slice(i, i + 5);
-      part = await Promise.all(batch.map(function(k){ return get(k); }));
-      for(var j = 0; j < part.length; j++) out.push(part[j]);
-      if(i + 5 < keys.length) await sleep(60);
-    }
-    return out;
+    if(v !== null) cacheSet(key, v);
+    return v;
   }
 
   // 数字滚动
   function countUp(el, to){
-    var from = Number(el.dataset.v || 0);
+    if(!el) return;
     if(to === null || to === undefined){ el.textContent = "—"; return; }
+    var from = Number(el.dataset.v || 0);
     if(from === to){ el.textContent = fmt(to); return; }
     var t0 = performance.now(), dur = 620;
     function step(t){
@@ -240,162 +237,163 @@
   function renderChart(vals){
     var W = 700, H = 210, PT = 16, PB = 16;
     var max = Math.max.apply(null, vals.concat([1]));
-    var n = vals.length;
-    var step = W / (n - 1);
+    var n = vals.length, step = W / (n - 1);
     var pts = vals.map(function(v, i){
-      var x = i * step;
       var y = H - PB - (v / max) * (H - PT - PB);
-      return [Math.round(x*10)/10, Math.round(y*10)/10];
+      return [Math.round(i * step * 10) / 10, Math.round(y * 10) / 10];
     });
     var line = pts.map(function(p, i){ return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" ");
     var area = line + " L" + W + " " + (H - PB) + " L0 " + (H - PB) + " Z";
 
     var grid = "";
     for(var g = 0; g <= 3; g++){
-      var gy = PT + (H - PT - PB) * (g / 3);
-      grid += '<line x1="0" y1="' + gy.toFixed(1) + '" x2="' + W + '" y2="' + gy.toFixed(1) +
+      var gy = (PT + (H - PT - PB) * (g / 3)).toFixed(1);
+      grid += '<line x1="0" y1="' + gy + '" x2="' + W + '" y2="' + gy +
               '" stroke="rgba(255,255,255,.065)" stroke-width="1" stroke-dasharray="3 5"/>';
     }
 
     var dots = pts.map(function(p, i){
-      var isToday = (i === n - 1);
-      var r = isToday ? 4.5 : 3;
-      var fill = isToday ? "#f0d9a0" : "#2a1122";
-      var stroke = isToday ? "#f0d9a0" : "#c9a23f";
-      return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" fill="' + fill +
-             '" stroke="' + stroke + '" stroke-width="1.6"><title>' + fmt(vals[i]) + ' 次</title></circle>';
+      var last = (i === n - 1);
+      return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (last ? 4.5 : 3) + '" fill="' +
+             (last ? "#f0d9a0" : "#2a1122") + '" stroke="' + (last ? "#f0d9a0" : "#c9a23f") +
+             '" stroke-width="1.6"><title>' + fmt(vals[i]) + ' 次</title></circle>';
     }).join("");
 
-    var allZero = Math.max.apply(null, vals) === 0;
-    var hint = allZero
-      ? '<text x="' + (W/2) + '" y="' + (H/2 - 6) + '" text-anchor="middle" fill="rgba(246,238,230,.26)" ' +
-        'font-size="13" letter-spacing="3">等待第一个点击</text>'
+    var hint = (Math.max.apply(null, vals) === 0)
+      ? '<text x="350" y="99" text-anchor="middle" fill="rgba(246,238,230,.26)" font-size="13" letter-spacing="3">等待第一个点击</text>'
       : '';
 
-    document.getElementById("chartWrap").innerHTML =
+    $("chartWrap").innerHTML =
       '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="近 14 天跳转走势">' +
         '<defs>' +
           '<linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">' +
             '<stop offset="0%" stop-color="#d8b657" stop-opacity=".42"/>' +
             '<stop offset="70%" stop-color="#8d3f72" stop-opacity=".10"/>' +
-            '<stop offset="100%" stop-color="#8d3f72" stop-opacity="0"/>' +
-          '</linearGradient>' +
+            '<stop offset="100%" stop-color="#8d3f72" stop-opacity="0"/></linearGradient>' +
           '<linearGradient id="lg" x1="0" y1="0" x2="1" y2="0">' +
-            '<stop offset="0%" stop-color="#a8832a"/><stop offset="55%" stop-color="#e6c777"/><stop offset="100%" stop-color="#f0d9a0"/>' +
-          '</linearGradient>' +
-        '</defs>' +
-        grid +
+            '<stop offset="0%" stop-color="#a8832a"/><stop offset="55%" stop-color="#e6c777"/>' +
+            '<stop offset="100%" stop-color="#f0d9a0"/></linearGradient>' +
+        '</defs>' + grid +
         '<path d="' + area + '" fill="url(#ag)"/>' +
         '<path d="' + line + '" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' +
-        dots +
-        hint +
+        dots + hint +
       '</svg>';
   }
 
-  function renderLabels(days){
-    document.getElementById("xlabels").innerHTML = days.map(function(x, i){
-      var isLast = (i === days.length - 1);
-      var show = isLast || (i % 3 === 0 && i <= days.length - 4);
-      var hide = show ? "" : " hide";
-      return '<i class="' + (isLast ? "on" : "") + hide + '">' + pad(x.d.getMonth()+1) + "/" + pad(x.d.getDate()) + '</i>';
+  function renderLabels(){
+    $("xlabels").innerHTML = days.map(function(d, i){
+      var last = (i === days.length - 1);
+      var show = last || (i % 3 === 0 && i <= days.length - 4);
+      return '<i class="' + (last ? "on" : "") + (show ? "" : " hide") + '">' +
+             pad(d.getMonth()+1) + "/" + pad(d.getDate()) + '</i>';
     }).join("");
   }
 
-  var timer = null, tick = null, nextAt = 0;
+  function paint(d){
+    var vals = d.vals;
+    countUp($("total"), d.total);
+    countUp($("today"), vals[13]);
+    countUp($("yest"), vals[12]);
 
-  async function loadInner(){
-    document.getElementById("status").textContent = "读取中…";
+    var week = 0;
+    for(var i = 7; i < 14; i++) week += (vals[i] || 0);
+    countUp($("week"), week);
 
-    var days = [], base = new Date();
-    for(var i = 13; i >= 0; i--){
-      days.push({d: new Date(base.getFullYear(), base.getMonth(), base.getDate() - i)});
-    }
-
-    var keys = ["wa-clicks-total", "wa-clicks-main", "wa-clicks-sticky"]
-      .concat(days.map(function(x){ return dayKey(x.d); }));
-    var res = await getMany(keys);
-
-    var total = res[0], main = res[1], sticky = res[2];
-    var vals = res.slice(3).map(function(v){ return v === null ? 0 : v; });
-    var failed = (total === null);
-
-    var today = vals[vals.length - 1] || 0;
-    var yest  = vals[vals.length - 2] || 0;
-    var weekArr = vals.slice(-7);
-    var week = weekArr.reduce(function(a, b){ return a + b; }, 0);
-
-    countUp(document.getElementById("total"), total);
-    countUp(document.getElementById("today"), today);
-    countUp(document.getElementById("yest"), yest);
-    countUp(document.getElementById("week"), week);
-
-    var dEl = document.getElementById("delta");
-    if(total === 0){
-      dEl.innerHTML = "今日 <b>0</b> · 昨日 <b>0</b>";
-    }else if(yest === 0){
-      dEl.innerHTML = "今日 <b>" + today + "</b> · 昨日 0（<span class='up'>新增</span>）";
+    var dEl = $("delta");
+    if(d.total === 0 || d.total === null){
+      dEl.innerHTML = "今日 <b>" + (vals[13] || 0) + "</b> · 昨日 <b>" + (vals[12] || 0) + "</b>";
+    }else if(!vals[12]){
+      dEl.innerHTML = "今日 <b>" + vals[13] + "</b> · 昨日 0（<span class='up'>新增</span>）";
     }else{
-      var rate = Math.round((today - yest) / yest * 100);
-      var cls = rate >= 0 ? "up" : "down";
-      var sign = rate >= 0 ? "+" : "";
-      dEl.innerHTML = "今日 <b>" + today + "</b> · 昨日 " + yest +
-        "（<span class='" + cls + "'>" + sign + rate + "%</span>）";
+      var rate = Math.round((vals[13] - vals[12]) / vals[12] * 100);
+      dEl.innerHTML = "今日 <b>" + vals[13] + "</b> · 昨日 " + vals[12] +
+        "（<span class='" + (rate >= 0 ? "up" : "down") + "'>" + (rate >= 0 ? "+" : "") + rate + "%</span>）";
     }
 
-    document.getElementById("todaySub").textContent = "截至 " + pad(new Date().getHours()) + ":" + pad(new Date().getMinutes());
-    document.getElementById("yestSub").textContent = pad(days[days.length-2].d.getMonth()+1) + "/" + pad(days[days.length-2].d.getDate()) + " 全天";
-    document.getElementById("weekSub").textContent = "日均 " + (Math.round(week / 7 * 10) / 10);
+    var now = new Date();
+    $("todaySub").textContent = "截至 " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+    $("yestSub").textContent = pad(days[12].getMonth()+1) + "/" + pad(days[12].getDate()) + " 全天";
+    $("weekSub").textContent = "日均 " + (Math.round(week / 7 * 10) / 10);
 
     renderChart(vals);
-    renderLabels(days);
 
     var rawMax = Math.max.apply(null, vals);
     var peakIdx = vals.indexOf(rawMax);
-    document.getElementById("peak").textContent = (rawMax > 0 && peakIdx >= 0)
-      ? "峰值 " + rawMax + " 次 · " + pad(days[peakIdx].d.getMonth()+1) + "/" + pad(days[peakIdx].d.getDate())
+    $("peak").textContent = (rawMax > 0)
+      ? "峰值 " + rawMax + " 次 · " + pad(days[peakIdx].getMonth()+1) + "/" + pad(days[peakIdx].getDate())
       : "暂无数据";
 
-    var sumBtn = (main || 0) + (sticky || 0);
-    var pm = sumBtn ? Math.round((main || 0) / sumBtn * 100) : 0;
-    var ps = sumBtn ? 100 - pm : 0;
-    document.getElementById("vMain").textContent = fmt(main);
-    document.getElementById("vSticky").textContent = fmt(sticky);
-    document.getElementById("pMain").textContent = pm + "%";
-    document.getElementById("pSticky").textContent = ps + "%";
-    document.getElementById("barMain").style.width = (sumBtn ? pm : 50) + "%";
-    document.getElementById("barSticky").style.width = (sumBtn ? ps : 50) + "%";
-    document.getElementById("barMain").style.opacity = sumBtn ? 1 : .28;
-    document.getElementById("barSticky").style.opacity = sumBtn ? 1 : .28;
+    var sumBtn = (d.main || 0) + (d.sticky || 0);
+    var pm = sumBtn ? Math.round((d.main || 0) / sumBtn * 100) : 0;
+    $("vMain").textContent = fmt(d.main);
+    $("vSticky").textContent = fmt(d.sticky);
+    $("pMain").textContent = pm + "%";
+    $("pSticky").textContent = (sumBtn ? 100 - pm : 0) + "%";
+    $("barMain").style.width = (sumBtn ? pm : 50) + "%";
+    $("barSticky").style.width = (sumBtn ? 100 - pm : 50) + "%";
+    $("barMain").style.opacity = sumBtn ? 1 : .28;
+    $("barSticky").style.opacity = sumBtn ? 1 : .28;
 
-    document.getElementById("emptyHint").style.display = (total === 0) ? "block" : "none";
-
-    var st = document.getElementById("status");
-    if(failed){
-      st.textContent = "连接失败，稍后自动重试";
-    }else{
-      var now = new Date();
-      st.textContent = "已连接 · 更新于 " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
-    }
-
-    nextAt = Date.now() + REFRESH_MS;
+    $("emptyHint").style.display = (d.total === 0) ? "block" : "none";
   }
 
+  function fromCache(){
+    var total = cacheGet("wa-clicks-total");
+    if(total === null) return null;
+    return {
+      total: total,
+      main: cacheGet("wa-clicks-main"),
+      sticky: cacheGet("wa-clicks-sticky"),
+      vals: DAY_KEYS.map(function(k){ var v = cacheGet(k); return v === null ? 0 : v; })
+    };
+  }
+
+  function setStatus(t){ $("status").textContent = t; }
+  function stamp(){ var n = new Date(); return pad(n.getHours()) + ":" + pad(n.getMinutes()) + ":" + pad(n.getSeconds()); }
+
+  // 本地状态：先用缓存填充，再分两批从网络补
+  var state = (function(){
+    var c = fromCache();
+    return c || { total: null, main: null, sticky: null, vals: DAY_KEYS.map(function(){ return 0; }) };
+  })();
+
   async function load(){
+    if(busy) return;
+    busy = true;
     try{
-      await loadInner();
+      setStatus("正在刷新…");
+      // 第一批：三个总数（先让 KPI 出来）
+      var head = await Promise.all(["wa-clicks-total", "wa-clicks-main", "wa-clicks-sticky"].map(get));
+      var gotHead = (head[0] !== null || head[1] !== null || head[2] !== null);
+      if(gotHead){
+        state.total = head[0]; state.main = head[1]; state.sticky = head[2];
+        paint(state);
+      }
+      // 第二批：近 14 天（再补趋势图）
+      var dv = await Promise.all(DAY_KEYS.map(get));
+      var gotDay = 0;
+      state.vals = dv.map(function(v, i){
+        if(v === null) return state.vals[i] || 0;
+        gotDay++; return v;
+      });
+      if(gotDay) paint(state);
+      if(gotHead || gotDay) setStatus("已更新 · " + stamp());
+      else setStatus("计数服务较慢 · 显示上次数据 · " + stamp());
+      nextAt = Date.now() + REFRESH_MS;
     }catch(e){
-      document.getElementById("status").textContent = "加载失败，点「立即刷新」重试";
+      setStatus("加载失败，点「立即刷新」重试");
+    }finally{
+      busy = false;
     }
   }
 
   function startCountdown(){
     if(tick) clearInterval(tick);
     tick = setInterval(function(){
+      if(!nextAt) return;
       var left = Math.max(0, Math.round((nextAt - Date.now()) / 1000));
-      var st = document.getElementById("status");
-      if(st.textContent.indexOf("已连接") === 0){
-        var now = new Date();
-        st.textContent = "已连接 · " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + " · " + left + "s 后刷新";
+      if($("status").textContent.indexOf("已更新") === 0){
+        setStatus("已更新 · " + stamp() + " · " + left + "s 后刷新");
       }
     }, 1000);
   }
@@ -405,7 +403,9 @@
     timer = setInterval(load, REFRESH_MS);
   }
 
-  document.getElementById("refresh").addEventListener("click", function(){ load(); });
+  renderLabels();
+  if(state.total !== null) paint(state);
+  $("refresh").addEventListener("click", function(){ nextAt = 0; load(); });
   load();
   startCountdown();
   schedule();
