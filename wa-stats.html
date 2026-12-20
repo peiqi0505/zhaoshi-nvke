@@ -169,25 +169,44 @@
   function dayKey(d){ return "wa-day-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
   function fmt(n){ return (n === null || n === undefined) ? "—" : n.toLocaleString("zh-CN"); }
 
+  // 上一次成功值做兜底，网络抖动时不会闪成 0
+  function cacheGet(k){
+    try{ var v = localStorage.getItem("zsk-stat-" + k); return (v === null ? null : Number(v)); }catch(e){ return null; }
+  }
+  function cacheSet(k, v){
+    try{ if(typeof v === "number") localStorage.setItem("zsk-stat-" + k, String(v)); }catch(e){}
+  }
+
   async function get(key){
     var ctrl = new AbortController();
-    var timer = setTimeout(function(){ ctrl.abort(); }, 4500);
+    var timer = setTimeout(function(){ ctrl.abort(); }, 8000);
     try{
       var r = await fetch(API + "/get/" + NS + "/" + key + "?t=" + Date.now(), {cache:"no-store", signal: ctrl.signal});
-      if(r.status === 404) return 0;
-      if(r.status === 429){                       // 被限流：等一下再试一次
-        await new Promise(function(res){ setTimeout(res, 1200); });
-        r = await fetch(API + "/get/" + NS + "/" + key + "?t=" + Date.now() + "r", {cache:"no-store", signal: ctrl.signal});
-        if(r.status === 404) return 0;
-      }
-      if(!r.ok) return null;
+      if(r.status === 404) { cacheSet(key, 0); return 0; }
+      if(!r.ok) return cacheGet(key);
       var j = await r.json();
-      return typeof j.value === "number" ? j.value : 0;
+      var v = (typeof j.value === "number") ? j.value : 0;
+      cacheSet(key, v);
+      return v;
     }catch(e){
-      return null;
+      return cacheGet(key);
     }finally{
       clearTimeout(timer);
     }
+  }
+
+  function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+
+  // 分批读取：既快，也不会因为一次并发太多被中断
+  async function getMany(keys){
+    var out = [], i, batch, part;
+    for(i = 0; i < keys.length; i += 5){
+      batch = keys.slice(i, i + 5);
+      part = await Promise.all(batch.map(function(k){ return get(k); }));
+      for(var j = 0; j < part.length; j++) out.push(part[j]);
+      if(i + 5 < keys.length) await sleep(60);
+    }
+    return out;
   }
 
   // 数字滚动
@@ -281,9 +300,9 @@
       days.push({d: new Date(base.getFullYear(), base.getMonth(), base.getDate() - i)});
     }
 
-    var res = await Promise.all([
-      get("wa-clicks-total"), get("wa-clicks-main"), get("wa-clicks-sticky")
-    ].concat(days.map(function(x){ return get(dayKey(x.d)); })));
+    var keys = ["wa-clicks-total", "wa-clicks-main", "wa-clicks-sticky"]
+      .concat(days.map(function(x){ return dayKey(x.d); }));
+    var res = await getMany(keys);
 
     var total = res[0], main = res[1], sticky = res[2];
     var vals = res.slice(3).map(function(v){ return v === null ? 0 : v; });
