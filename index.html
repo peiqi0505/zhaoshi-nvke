@@ -185,7 +185,7 @@
   section{position:relative}
   footer{position:relative}
   section:before,footer:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-    background:var(--bg) center/cover no-repeat;opacity:.34;
+    background:var(--bg) center/cover no-repeat;background-color:rgba(92,37,73,.16);background-blend-mode:multiply;opacity:.34;
     -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 13%,#000 87%,transparent 100%);
     mask-image:linear-gradient(180deg,transparent 0%,#000 13%,#000 87%,transparent 100%)}
   section>*,footer>*{position:relative;z-index:1}
@@ -195,7 +195,7 @@
   .product{--bg:url("assets/bg-gao.jpg")}
   .product:before{opacity:.3}
   .steps-sec{--bg:url("assets/bg-desk.jpg")}
-  .steps-sec:before{opacity:.46}
+  .steps-sec:before{opacity:.52}
   .vision{--bg:url("assets/bg-cabinet.jpg")}
   .vision:before{opacity:.26}
   .contact{--bg:url("assets/bg-herbs.jpg");}
