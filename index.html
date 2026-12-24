@@ -51,10 +51,19 @@
   .wrap{max-width:720px;margin:0 auto;padding:0 22px}
   .serif{font-family:var(--serif)}
 
-  /* 顶部语言切换 */
-  .langbar{position:fixed;top:14px;right:16px;z-index:50;display:flex;background:rgba(255,253,249,.92);border:1px solid var(--line);border-radius:22px;padding:3px;backdrop-filter:blur(8px);box-shadow:0 2px 12px rgba(0,0,0,.06)}
-  .langbar button{border:0;background:transparent;font-family:var(--sans);font-size:13px;color:var(--ink-soft);padding:5px 11px;border-radius:18px;cursor:pointer;line-height:1}
-  .langbar button.on{background:var(--purple);color:#fff}
+  /* 顶部语言切换（7 语言下拉） */
+  .langbar{position:fixed;top:14px;right:16px;z-index:50}
+  .lang-toggle{display:flex;align-items:center;gap:6px;background:rgba(255,253,249,.94);border:1px solid var(--line);border-radius:22px;padding:7px 13px;font-family:var(--sans);font-size:13px;color:var(--ink);cursor:pointer;line-height:1;backdrop-filter:blur(8px);box-shadow:0 2px 12px rgba(0,0,0,.06);white-space:nowrap}
+  .lang-toggle svg{fill:currentColor;opacity:.65;flex:0 0 auto}
+  .lang-toggle .chev{transition:transform .2s}
+  .langbar.open .lang-toggle .chev{transform:rotate(180deg)}
+  .lang-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:186px;list-style:none;margin:0;padding:6px;background:rgba(255,253,249,.985);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 34px rgba(45,20,40,.16);max-height:72vh;overflow:auto;display:none}
+  .langbar.open .lang-menu{display:block}
+  .lang-menu button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:transparent;font-family:var(--sans);font-size:14px;color:var(--ink);padding:9px 11px;border-radius:10px;cursor:pointer;line-height:1.35;text-align:left}
+  .lang-menu button:hover{background:rgba(90,58,110,.08)}
+  .lang-menu button.on{color:var(--purple);font-weight:600}
+  .lang-menu button.on:after{content:"✓";font-size:12px}
+  /* 多语言样式见 <style> 末尾 */
 
   /* Hero */
   .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;overflow:hidden;padding:80px 22px 130px}
@@ -217,13 +226,50 @@
     .steps{grid-template-columns:repeat(3,1fr)}
     section{padding:96px 0}
   }
+
+  /* ===== 多语言排版微调（en/id/ms/th/fil）===== */
+  body.lang-intl{--serif:"Noto Serif","Georgia","Times New Roman",serif}
+  body.lang-th{--serif:"Leelawadee UI","Noto Sans Thai","Sarabun",serif;
+               --sans:"Leelawadee UI","Noto Sans Thai","Sarabun",system-ui,sans-serif;line-height:1.9}
+  body.lang-intl .hero h1{font-size:clamp(27px,7.6vw,40px);letter-spacing:.03em;line-height:1.28}
+  body.lang-intl .hero-tag{font-size:15.5px;line-height:1.9;letter-spacing:.01em}
+  body.lang-th .hero-tag{font-size:15px;line-height:2.1}
+  body.lang-intl .hero-note{font-size:12px;letter-spacing:.03em;line-height:1.7}
+  body.lang-intl .hero-badges span{letter-spacing:.02em}
+  body.lang-intl .sec-title{letter-spacing:.02em;line-height:1.45}
+  body.lang-th .sec-title{line-height:1.6}
+  body.lang-intl .sec-sub{line-height:1.85}
+  body.lang-th .sec-sub{line-height:2.05}
+  body.lang-intl .step h3,body.lang-intl .craft h3,body.lang-intl .tl-name{letter-spacing:.01em}
+  body.lang-th .tl-names span{letter-spacing:0}
+  body.lang-intl .story-lead{font-size:17.5px;line-height:1.95;letter-spacing:0}
+  body.lang-intl .stats{gap:6px;padding:24px 6px}
+  body.lang-intl .stat-num{font-size:26px}
+  body.lang-intl .stat-label{font-size:10.5px;letter-spacing:.02em;line-height:1.5}
+  body.lang-th .stat-label{font-size:10px}
+  body.lang-intl .tl-note{letter-spacing:0}
+  /* 小语种：工艺三卡在窄屏改单列，避免长句被挤成细柱 */
+  @media (max-width:620px){
+    body.lang-intl .craft-grid{grid-template-columns:1fr}
+    body.lang-intl .craft-card{padding:24px 20px}
+    body.lang-intl .craft-ico{width:46px;height:46px;font-size:21px;margin-bottom:12px}
+  }
+  body.lang-intl .product-name{letter-spacing:.03em}
+  body.lang-intl .product-sub{letter-spacing:.06em}
+  body.lang-intl .product-desc{line-height:1.9}
+  body.lang-intl .sticky-cta a{font-size:13.5px;letter-spacing:0;padding:0 6px;white-space:nowrap}
+  body.lang-th .sticky-cta a{font-size:13px}
 </style>
 </head>
 <body>
 
-<div class="langbar">
-  <button id="btn-tc" class="on" type="button">繁體</button>
-  <button id="btn-sc" type="button">简体</button>
+<div class="langbar" id="langbar">
+  <button id="lang-toggle" class="lang-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="切換語言 Language">
+    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.4a15.6 15.6 0 0 0-1.2-3.1A8 8 0 0 1 18.9 8zM12 4.1c.6.9 1.2 2.2 1.6 3.9h-3.2c.4-1.7 1-3 1.6-3.9zM4.3 14a8 8 0 0 1 0-4h2.8a17 17 0 0 0 0 4H4.3zm.8 2h2.4c.3 1.2.7 2.2 1.2 3.1A8 8 0 0 1 5.1 16zm2.4-8H5.1a8 8 0 0 1 3.6-3.1A15.6 15.6 0 0 0 7.5 8zM12 19.9c-.6-.9-1.2-2.2-1.6-3.9h3.2c-.4 1.7-1 3-1.6 3.9zM14 14h-4a14.5 14.5 0 0 1 0-4h4a14.5 14.5 0 0 1 0 4zm.3 5.1c.5-.9.9-1.9 1.2-3.1h2.4a8 8 0 0 1-3.6 3.1zM16.9 14a17 17 0 0 0 0-4h2.8a8 8 0 0 1 0 4h-2.8z"/></svg>
+    <span id="lang-cur">繁體中文</span>
+    <svg class="chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+  </button>
+  <ul class="lang-menu" id="lang-menu" role="listbox" aria-label="Language"></ul>
 </div>
 
 <!-- Hero -->
@@ -231,40 +277,40 @@
   <img class="hero-bg" src="assets/heritage-bg.jpg" alt="">
   <div class="hero-inner">
     <img class="hero-logo" src="assets/logo.png" alt="趙氏女科">
-    <div class="hero-en" data-tc="ZHAO SHI NU KE · SINCE 1893" data-sc="ZHAO SHI NU KE · SINCE 1893">ZHAO SHI NU KE · SINCE 1893</div>
-    <h1 class="serif" data-tc="趙氏女科" data-sc="赵氏女科">趙氏女科</h1>
+    <div class="hero-en" data-tc="ZHAO SHI NU KE · SINCE 1893" data-i18n="h6j229s" data-sc="ZHAO SHI NU KE · SINCE 1893">ZHAO SHI NU KE · SINCE 1893</div>
+    <h1 class="serif" data-tc="趙氏女科" data-i18n="hq860yk" data-sc="赵氏女科">趙氏女科</h1>
     <div class="hero-rule"></div>
-    <div class="hero-tag serif" data-tc="源自一八九三 · 五代相傳" data-sc="源自一八九三 · 五代相传">源自一八九三 · 五代相傳</div>
-    <div class="hero-tag2" data-tc="百年草本養護技藝的傳承與實踐" data-sc="百年草本养护技艺的传承与实践">百年草本養護技藝的傳承與實踐</div>
+    <div class="hero-tag serif" data-tc="源自一八九三 · 五代相傳" data-i18n="huv5k98" data-sc="源自一八九三 · 五代相传">源自一八九三 · 五代相傳</div>
+    <div class="hero-tag2" data-tc="百年草本養護技藝的傳承與實踐" data-i18n="he696bk" data-sc="百年草本养护技艺的传承与实践">百年草本養護技藝的傳承與實踐</div>
     <div class="hero-cta">
       <a class="btn btn-hero" id="wa-hero" href="https://wa.me/8615153337298?text=%E5%97%8E%E5%A5%BD%EF%BC%8C%E6%83%B3%E4%BA%86%E8%A7%A3%E8%B5%B7%E6%B0%8F%E5%A5%B3%E7%A7%91%E7%9A%84%E6%95%85%E4%BA%8B%E8%88%87%E7%94%A2%E5%93%81%E8%B3%87%E6%96%99%E3%80%82">
         <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.1h-.01a8.2 8.2 0 0 1-4.17-1.14l-.3-.18-3.11.82.83-3.03-.2-.31a8.18 8.18 0 0 1-1.26-4.35c0-4.52 3.68-8.19 8.2-8.19a8.15 8.15 0 0 1 8.19 8.19c0 4.52-3.67 8.19-8.19 8.19zm4.49-6.13c-.25-.12-1.45-.72-1.67-.8-.22-.08-.38-.12-.54.12-.16.25-.62.8-.76.96-.14.17-.28.19-.52.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.01-.38.11-.5.11-.11.25-.28.37-.42.12-.14.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.12-.54-1.3-.74-1.78-.19-.47-.39-.4-.54-.41h-.46c-.16 0-.42.06-.64.31-.22.25-.85.83-.85 2.02s.87 2.34.99 2.5c.12.17 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.45-.59 1.65-1.17.21-.58.21-1.07.14-1.17-.06-.11-.22-.17-.47-.29z"/></svg>
-        <span data-tc="WhatsApp 免費諮詢" data-sc="WhatsApp 免费咨询">WhatsApp 免費諮詢</span>
+        <span data-tc="WhatsApp 免費諮詢" data-i18n="h14mhcog" data-sc="WhatsApp 免费咨询">WhatsApp 免費諮詢</span>
       </a>
-      <div class="hero-note" data-tc="成分 · 用法 · 寄送　有問必答" data-sc="成分 · 用法 · 寄送　有问必答">成分 · 用法 · 寄送　有問必答</div>
+      <div class="hero-note" data-tc="成分 · 用法 · 寄送　有問必答" data-i18n="h1se6oec" data-sc="成分 · 用法 · 寄送　有问必答">成分 · 用法 · 寄送　有問必答</div>
     </div>
     <div class="hero-badges">
-      <span data-tc="源自 1893" data-sc="源自 1893">源自 1893</span>
-      <span data-tc="五代相傳" data-sc="五代相传">五代相傳</span>
-      <span data-tc="非遺技藝" data-sc="非遗技艺">非遺技藝</span>
-      <span data-tc="90+ 門店" data-sc="90+ 门店">90+ 門店</span>
+      <span data-tc="源自 1893" data-i18n="h12tklz4" data-sc="源自 1893">源自 1893</span>
+      <span data-tc="五代相傳" data-i18n="hc9jbtw" data-sc="五代相传">五代相傳</span>
+      <span data-tc="非遺技藝" data-i18n="hc2ncvo" data-sc="非遗技艺">非遺技藝</span>
+      <span data-tc="90+ 門店" data-i18n="hw2zd78" data-sc="90+ 门店">90+ 門店</span>
     </div>
   </div>
-  <div class="hero-scroll"><span data-tc="向下探索" data-sc="向下探索">向下探索</span></div>
+  <div class="hero-scroll"><span data-tc="向下探索" data-i18n="hyhh2bm" data-sc="向下探索">向下探索</span></div>
 </header>
 
 <!-- 品牌故事 -->
 <section class="story reveal">
   <div class="wrap">
-    <div class="sec-kicker" data-tc="OUR STORY · 品牌故事" data-sc="OUR STORY · 品牌故事">OUR STORY · 品牌故事</div>
-    <h2 class="sec-title" data-tc="百年傳承　一脈相承" data-sc="百年传承　一脉相承">百年傳承　一脈相承</h2>
+    <div class="sec-kicker" data-tc="OUR STORY · 品牌故事" data-i18n="h1hp622c" data-sc="OUR STORY · 品牌故事">OUR STORY · 品牌故事</div>
+    <h2 class="sec-title" data-tc="百年傳承　一脈相承" data-i18n="h10i899x" data-sc="百年传承　一脉相承">百年傳承　一脈相承</h2>
     <div class="divider"></div>
-    <p class="story-lead" data-tc="趙氏女科源自 1893 年，五代相傳。一百多年來，專注於中國傳統草本養護技藝的傳承與實踐。從第一代到第五代，一代代人對傳統技藝的堅守，是趙氏女科最珍貴的根基。" data-sc="赵氏女科源自 1893 年，五代相传。一百多年来，专注于中国传统草本养护技艺的传承与实践。从第一代到第五代，一代代人对传统技艺的坚守，是赵氏女科最珍贵的根基。">趙氏女科源自 1893 年，五代相傳。一百多年來，專注於中國傳統草本養護技藝的傳承與實踐。從第一代到第五代，一代代人對傳統技藝的堅守，是趙氏女科最珍貴的根基。</p>
+    <p class="story-lead" data-tc="趙氏女科源自 1893 年，五代相傳。一百多年來，專注於中國傳統草本養護技藝的傳承與實踐。從第一代到第五代，一代代人對傳統技藝的堅守，是趙氏女科最珍貴的根基。" data-i18n="hgs318g" data-sc="赵氏女科源自 1893 年，五代相传。一百多年来，专注于中国传统草本养护技艺的传承与实践。从第一代到第五代，一代代人对传统技艺的坚守，是赵氏女科最珍贵的根基。">趙氏女科源自 1893 年，五代相傳。一百多年來，專注於中國傳統草本養護技藝的傳承與實踐。從第一代到第五代，一代代人對傳統技藝的堅守，是趙氏女科最珍貴的根基。</p>
     <div class="stats">
-      <div class="stat"><div class="stat-num serif">1893</div><div class="stat-label" data-tc="起源之年" data-sc="起源之年">起源之年</div></div>
-      <div class="stat"><div class="stat-num serif" data-tc="五代" data-sc="五代">五代</div><div class="stat-label" data-tc="技藝相傳" data-sc="技艺相传">技藝相傳</div></div>
-      <div class="stat"><div class="stat-num serif">90<small>+</small></div><div class="stat-label" data-tc="連鎖門店" data-sc="连锁门店">連鎖門店</div></div>
-      <div class="stat"><div class="stat-num serif" data-tc="非遺" data-sc="非遗">非遺</div><div class="stat-label" data-tc="傳承技藝" data-sc="传承技艺">傳承技藝</div></div>
+      <div class="stat"><div class="stat-num serif">1893</div><div class="stat-label" data-tc="起源之年" data-i18n="hqcu7as" data-sc="起源之年">起源之年</div></div>
+      <div class="stat"><div class="stat-num serif" data-tc="五代" data-i18n="higo17o" data-sc="五代">五代</div><div class="stat-label" data-tc="技藝相傳" data-i18n="h9bh8uw" data-sc="技艺相传">技藝相傳</div></div>
+      <div class="stat"><div class="stat-num serif">90<small>+</small></div><div class="stat-label" data-tc="連鎖門店" data-i18n="h4yl1ro" data-sc="连锁门店">連鎖門店</div></div>
+      <div class="stat"><div class="stat-num serif" data-tc="非遺" data-i18n="h1qeavwu" data-sc="非遗">非遺</div><div class="stat-label" data-tc="傳承技藝" data-i18n="hypluxo" data-sc="传承技艺">傳承技藝</div></div>
     </div>
   </div>
 </section>
@@ -272,45 +318,45 @@
 <!-- 五代传承 -->
 <section class="lineage reveal">
   <div class="wrap">
-    <div class="sec-kicker" data-tc="FIVE GENERATIONS · 五代傳承" data-sc="FIVE GENERATIONS · 五代传承">FIVE GENERATIONS · 五代傳承</div>
-    <h2 class="sec-title" data-tc="五代相傳　技藝有序" data-sc="五代相传　技艺有序">五代相傳　技藝有序</h2>
+    <div class="sec-kicker" data-tc="FIVE GENERATIONS · 五代傳承" data-i18n="h1bugac" data-sc="FIVE GENERATIONS · 五代传承">FIVE GENERATIONS · 五代傳承</div>
+    <h2 class="sec-title" data-tc="五代相傳　技藝有序" data-i18n="h18z1hhc" data-sc="五代相传　技艺有序">五代相傳　技藝有序</h2>
     <div class="divider"></div>
     <div class="timeline">
       <div class="tl-item">
         <div class="tl-dot"></div>
-        <div class="tl-gen" data-tc="第一代 · 曾祖父" data-sc="第一代 · 曾祖父">第一代 · 曾祖父</div>
-        <div class="tl-names"><span><b data-tc="趙天倫" data-sc="赵天伦">趙天倫</b></span></div>
-        <div class="tl-note" data-tc="光緒年間創立醫館；光緒二十一年為載澤福晉葉赫那拉·靜榮調理婦科，載澤親賜「醫林妙手」醫匾。" data-sc="光绪年间创立医馆；光绪二十一年为载泽福晋叶赫那拉·静荣调理妇科，载泽亲赐「医林妙手」医匾。">光緒年間創立醫館；光緒二十一年為載澤福晉葉赫那拉·靜榮調理婦科，載澤親賜「醫林妙手」醫匾。</div>
+        <div class="tl-gen" data-tc="第一代 · 曾祖父" data-i18n="h174no54" data-sc="第一代 · 曾祖父">第一代 · 曾祖父</div>
+        <div class="tl-names"><span><b data-tc="趙天倫" data-i18n="hhf00rc" data-sc="赵天伦">趙天倫</b></span></div>
+        <div class="tl-note" data-tc="光緒年間創立醫館；光緒二十一年為載澤福晉葉赫那拉·靜榮調理婦科，載澤親賜「醫林妙手」醫匾。" data-i18n="h14d7tg8" data-sc="光绪年间创立医馆；光绪二十一年为载泽福晋叶赫那拉·静荣调理妇科，载泽亲赐「医林妙手」医匾。">光緒年間創立醫館；光緒二十一年為載澤福晉葉赫那拉·靜榮調理婦科，載澤親賜「醫林妙手」醫匾。</div>
       </div>
       <div class="tl-item">
         <div class="tl-dot"></div>
-        <div class="tl-gen" data-tc="第二代 · 祖父與祖母" data-sc="第二代 · 祖父与祖母">第二代 · 祖父與祖母</div>
+        <div class="tl-gen" data-tc="第二代 · 祖父與祖母" data-i18n="h16sm0in" data-sc="第二代 · 祖父与祖母">第二代 · 祖父與祖母</div>
         <div class="tl-names">
-          <span><em data-tc="祖父" data-sc="祖父">祖父</em><b data-tc="趙允懷" data-sc="赵允怀">趙允懷</b></span>
-          <span><em data-tc="祖母" data-sc="祖母">祖母</em><b data-tc="宋芝英" data-sc="宋芝英">宋芝英</b></span>
+          <span><em data-tc="祖父" data-i18n="hkfdqm2" data-sc="祖父">祖父</em><b data-tc="趙允懷" data-i18n="hwuw6ck" data-sc="赵允怀">趙允懷</b></span>
+          <span><em data-tc="祖母" data-i18n="h1460ds0" data-sc="祖母">祖母</em><b data-tc="宋芝英" data-i18n="hez1ud0" data-sc="宋芝英">宋芝英</b></span>
         </div>
-        <div class="tl-note" data-tc="趙允懷承繼衣缽，抗戰時隨軍為醫療兵，不幸離世；祖母宋芝英長伴左右、同為助手，醫術得以不失傳。" data-sc="赵允怀承继衣钵，抗战时随军为医疗兵，不幸离世；祖母宋芝英长伴左右、同为助手，医术得以不失传。">趙允懷承繼衣缽，抗戰時隨軍為醫療兵，不幸離世；祖母宋芝英長伴左右、同為助手，醫術得以不失傳。</div>
+        <div class="tl-note" data-tc="趙允懷承繼衣缽，抗戰時隨軍為醫療兵，不幸離世；祖母宋芝英長伴左右、同為助手，醫術得以不失傳。" data-i18n="hj2ajsc" data-sc="赵允怀承继衣钵，抗战时随军为医疗兵，不幸离世；祖母宋芝英长伴左右、同为助手，医术得以不失传。">趙允懷承繼衣缽，抗戰時隨軍為醫療兵，不幸離世；祖母宋芝英長伴左右、同為助手，醫術得以不失傳。</div>
       </div>
       <div class="tl-item">
         <div class="tl-dot"></div>
-        <div class="tl-gen" data-tc="第三代 · 父與母" data-sc="第三代 · 父与母">第三代 · 父與母</div>
+        <div class="tl-gen" data-tc="第三代 · 父與母" data-i18n="hcu2qoc" data-sc="第三代 · 父与母">第三代 · 父與母</div>
         <div class="tl-names">
-          <span><em data-tc="父" data-sc="父">父</em><b data-tc="趙培江" data-sc="赵培江">趙培江</b></span>
-          <span><em data-tc="母" data-sc="母">母</em><b data-tc="閻俊英" data-sc="闫俊英">閻俊英</b></span>
+          <span><em data-tc="父" data-i18n="heaydmw" data-sc="父">父</em><b data-tc="趙培江" data-i18n="h1tc4pdw" data-sc="赵培江">趙培江</b></span>
+          <span><em data-tc="母" data-i18n="hk53au0" data-sc="母">母</em><b data-tc="閻俊英" data-i18n="hwtnczw" data-sc="闫俊英">閻俊英</b></span>
         </div>
-        <div class="tl-note" data-tc="趙培江曾就職於齊都醫院（原臨淄婦幼保健院）婦科門診；退休後開辦董褚淵診所，造福鄉里。" data-sc="赵培江曾就职于齐都医院（原临淄妇幼保健院）妇科门诊；退休后开办董褚渊诊所，造福乡里。">趙培江曾就職於齊都醫院（原臨淄婦幼保健院）婦科門診；退休後開辦董褚淵診所，造福鄉里。</div>
+        <div class="tl-note" data-tc="趙培江曾就職於齊都醫院（原臨淄婦幼保健院）婦科門診；退休後開辦董褚淵診所，造福鄉里。" data-i18n="hivxmu2" data-sc="赵培江曾就职于齐都医院（原临淄妇幼保健院）妇科门诊；退休后开办董褚渊诊所，造福乡里。">趙培江曾就職於齊都醫院（原臨淄婦幼保健院）婦科門診；退休後開辦董褚淵診所，造福鄉里。</div>
       </div>
       <div class="tl-item">
         <div class="tl-dot"></div>
-        <div class="tl-gen" data-tc="第四代 · 傳承人" data-sc="第四代 · 传承人">第四代 · 傳承人</div>
-        <div class="tl-names"><span><b data-tc="趙保芸" data-sc="赵保芸">趙保芸</b></span></div>
-        <div class="tl-note" data-tc="承父醫術，改良女科膏藥，獨創面癱膏與止痛膏；二〇二一年四月獲國醫大師孫光榮親題「大醫精誠」醫匾。" data-sc="承父医术，改良女科膏药，独创面瘫膏与止痛膏；二〇二一年四月获国医大师孙光荣亲题「大医精诚」医匾。">承父醫術，改良女科膏藥，獨創面癱膏與止痛膏；二〇二一年四月獲國醫大師孫光榮親題「大醫精誠」醫匾。</div>
+        <div class="tl-gen" data-tc="第四代 · 傳承人" data-i18n="h147elsi" data-sc="第四代 · 传承人">第四代 · 傳承人</div>
+        <div class="tl-names"><span><b data-tc="趙保芸" data-i18n="hg0c83g" data-sc="赵保芸">趙保芸</b></span></div>
+        <div class="tl-note" data-tc="承父醫術，改良女科膏藥，獨創面癱膏與止痛膏；二〇二一年四月獲國醫大師孫光榮親題「大醫精誠」醫匾。" data-i18n="h1gc2ebw" data-sc="承父医术，改良女科膏药，独创面瘫膏与止痛膏；二〇二一年四月获国医大师孙光荣亲题「大医精诚」医匾。">承父醫術，改良女科膏藥，獨創面癱膏與止痛膏；二〇二一年四月獲國醫大師孫光榮親題「大醫精誠」醫匾。</div>
       </div>
       <div class="tl-item">
         <div class="tl-dot"></div>
-        <div class="tl-gen" data-tc="第五代 · 之子" data-sc="第五代 · 之子">第五代 · 之子</div>
-        <div class="tl-names"><span><b data-tc="王立新" data-sc="王立新">王立新</b></span></div>
-        <div class="tl-note" data-tc="師從紅牆御醫胡維勤，謹遵趙氏家訓，創立「趙保芸」品牌，並推向全國。" data-sc="师从红墙御医胡维勤，谨遵赵氏家训，创立「赵保芸」品牌，并推向全国。">師從紅牆御醫胡維勤，謹遵趙氏家訓，創立「趙保芸」品牌，並推向全國。</div>
+        <div class="tl-gen" data-tc="第五代 · 之子" data-i18n="hti0fvg" data-sc="第五代 · 之子">第五代 · 之子</div>
+        <div class="tl-names"><span><b data-tc="王立新" data-i18n="hq6or6g" data-sc="王立新">王立新</b></span></div>
+        <div class="tl-note" data-tc="師從紅牆御醫胡維勤，謹遵趙氏家訓，創立「趙保芸」品牌，並推向全國。" data-i18n="hnynqsa" data-sc="师从红墙御医胡维勤，谨遵赵氏家训，创立「赵保芸」品牌，并推向全国。">師從紅牆御醫胡維勤，謹遵趙氏家訓，創立「趙保芸」品牌，並推向全國。</div>
       </div>
     </div>
   </div>
@@ -319,13 +365,13 @@
 <!-- 工艺 -->
 <section class="craft reveal">
   <div class="wrap">
-    <div class="sec-kicker" data-tc="CRAFTSMANSHIP · 工藝理念" data-sc="CRAFTSMANSHIP · 工艺理念">CRAFTSMANSHIP · 工藝理念</div>
-    <h2 class="sec-title" data-tc="古法手工　草本為本" data-sc="古法手工　草本为本">古法手工　草本為本</h2>
+    <div class="sec-kicker" data-tc="CRAFTSMANSHIP · 工藝理念" data-i18n="hxisils" data-sc="CRAFTSMANSHIP · 工艺理念">CRAFTSMANSHIP · 工藝理念</div>
+    <h2 class="sec-title" data-tc="古法手工　草本為本" data-i18n="h13is9hw" data-sc="古法手工　草本为本">古法手工　草本為本</h2>
     <div class="divider"></div>
     <div class="craft-grid">
-      <div class="craft-card"><div class="craft-ico serif" data-tc="承" data-sc="承">承</div><h3 data-tc="非遺技藝" data-sc="非遗技艺">非遺技藝</h3><p data-tc="傳承技藝列入非物質文化遺產，百年底蘊一脈相承。" data-sc="传承技艺列入非物质文化遗产，百年底蕴一脉相承。">傳承技藝列入非物質文化遺產，百年底蘊一脈相承。</p></div>
-      <div class="craft-card"><div class="craft-ico serif" data-tc="古" data-sc="古">古</div><h3 data-tc="古法泡製" data-sc="古法泡制">古法泡製</h3><p data-tc="循古法、純手工泡製，把所有心思慢慢熬進每一道工序。" data-sc="循古法、纯手工泡制，把所有心思慢慢熬进每一道工序。">循古法、純手工泡製，把所有心思慢慢熬進每一道工序。</p></div>
-      <div class="craft-card"><div class="craft-ico serif" data-tc="方" data-sc="方">方</div><h3 data-tc="草本配伍" data-sc="草本配伍">草本配伍</h3><p data-tc="匯集傳統女科組方智慧，講究配伍與平衡之道。" data-sc="汇集传统女科组方智慧，讲究配伍与平衡之道。">匯集傳統女科組方智慧，講究配伍與平衡之道。</p></div>
+      <div class="craft-card"><div class="craft-ico serif" data-tc="承" data-i18n="h1xjogr4" data-sc="承">承</div><h3 data-tc="非遺技藝" data-i18n="hc2ncvo" data-sc="非遗技艺">非遺技藝</h3><p data-tc="傳承技藝列入非物質文化遺產，百年底蘊一脈相承。" data-i18n="h1k79sr4" data-sc="传承技艺列入非物质文化遗产，百年底蕴一脉相承。">傳承技藝列入非物質文化遺產，百年底蘊一脈相承。</p></div>
+      <div class="craft-card"><div class="craft-ico serif" data-tc="古" data-i18n="hr0cwz8" data-sc="古">古</div><h3 data-tc="古法泡製" data-i18n="hyt4utz" data-sc="古法泡制">古法泡製</h3><p data-tc="循古法、純手工泡製，把所有心思慢慢熬進每一道工序。" data-i18n="hurt2og" data-sc="循古法、纯手工泡制，把所有心思慢慢熬进每一道工序。">循古法、純手工泡製，把所有心思慢慢熬進每一道工序。</p></div>
+      <div class="craft-card"><div class="craft-ico serif" data-tc="方" data-i18n="h1gbxmic" data-sc="方">方</div><h3 data-tc="草本配伍" data-i18n="h1m9xodk" data-sc="草本配伍">草本配伍</h3><p data-tc="匯集傳統女科組方智慧，講究配伍與平衡之道。" data-i18n="h1er1xqg" data-sc="汇集传统女科组方智慧，讲究配伍与平衡之道。">匯集傳統女科組方智慧，講究配伍與平衡之道。</p></div>
     </div>
   </div>
 </section>
@@ -333,17 +379,17 @@
 <!-- 产品 -->
 <section class="product reveal">
   <div class="wrap">
-    <div class="sec-kicker" data-tc="OUR PRODUCT · 產品理念" data-sc="OUR PRODUCT · 产品理念">OUR PRODUCT · 產品理念</div>
+    <div class="sec-kicker" data-tc="OUR PRODUCT · 產品理念" data-i18n="h1uka960" data-sc="OUR PRODUCT · 产品理念">OUR PRODUCT · 產品理念</div>
     <div class="product-flex">
       <img class="product-img" loading="lazy" src="assets/product.png" alt="老黑膏 外用草本護理貼">
       <div class="product-info">
-        <div class="product-name" data-tc="老黑膏" data-sc="老黑膏">老黑膏</div>
-        <div class="product-sub" data-tc="外用草本護理貼 · 穴位貼敷" data-sc="外用草本护理贴 · 穴位贴敷">外用草本護理貼 · 穴位貼敷</div>
-        <p class="product-desc" data-tc="匯集八大女科組方，循非遺古法、純手工泡製而成。外用貼敷，使用簡便——把百年傳承，做成日常裡一份簡單的守護。" data-sc="汇集八大女科组方，循非遗古法、纯手工泡制而成。外用贴敷，使用简便——把百年传承，做成日常里一份简单的守护。">匯集八大女科組方，循非遺古法、純手工泡製而成。外用貼敷，使用簡便——把百年傳承，做成日常裡一份簡單的守護。</p>
-        <div class="feat"><span class="feat-mark"></span><span class="feat-text" data-tc="外用貼敷 · 使用簡便" data-sc="外用贴敷 · 使用简便">外用貼敷 · 使用簡便</span></div>
-        <div class="feat"><span class="feat-mark"></span><span class="feat-text" data-tc="草本配伍 · 古法手工" data-sc="草本配伍 · 古法手工">草本配伍 · 古法手工</span></div>
-        <div class="feat"><span class="feat-mark"></span><span class="feat-text" data-tc="傳承工藝 · 百年底蘊" data-sc="传承工艺 · 百年底蕴">傳承工藝 · 百年底蘊</span></div>
-        <a class="btn btn-outline" href="#contact" style="margin-top:26px" data-tc="了解成分與使用方式" data-sc="了解成分与使用方式">了解成分與使用方式</a>
+        <div class="product-name" data-tc="老黑膏" data-i18n="h1iv8zlk" data-sc="老黑膏">老黑膏</div>
+        <div class="product-sub" data-tc="外用草本護理貼 · 穴位貼敷" data-i18n="h12iht51" data-sc="外用草本护理贴 · 穴位贴敷">外用草本護理貼 · 穴位貼敷</div>
+        <p class="product-desc" data-tc="匯集八大女科組方，循非遺古法、純手工泡製而成。外用貼敷，使用簡便——把百年傳承，做成日常裡一份簡單的守護。" data-i18n="h13yu01m" data-sc="汇集八大女科组方，循非遗古法、纯手工泡制而成。外用贴敷，使用简便——把百年传承，做成日常里一份简单的守护。">匯集八大女科組方，循非遺古法、純手工泡製而成。外用貼敷，使用簡便——把百年傳承，做成日常裡一份簡單的守護。</p>
+        <div class="feat"><span class="feat-mark"></span><span class="feat-text" data-tc="外用貼敷 · 使用簡便" data-i18n="hb7hv10" data-sc="外用贴敷 · 使用简便">外用貼敷 · 使用簡便</span></div>
+        <div class="feat"><span class="feat-mark"></span><span class="feat-text" data-tc="草本配伍 · 古法手工" data-i18n="h1o7uakv" data-sc="草本配伍 · 古法手工">草本配伍 · 古法手工</span></div>
+        <div class="feat"><span class="feat-mark"></span><span class="feat-text" data-tc="傳承工藝 · 百年底蘊" data-i18n="h1thzoiw" data-sc="传承工艺 · 百年底蕴">傳承工藝 · 百年底蘊</span></div>
+        <a class="btn btn-outline" href="#contact" style="margin-top:26px" data-tc="了解成分與使用方式" data-i18n="h1qo7z6k" data-sc="了解成分与使用方式">了解成分與使用方式</a>
       </div>
     </div>
   </div>
@@ -352,25 +398,25 @@
 <!-- 諮詢流程 -->
 <section class="steps-sec reveal">
   <div class="wrap">
-    <div class="sec-kicker" data-tc="HOW IT WORKS · 諮詢流程" data-sc="HOW IT WORKS · 咨询流程">HOW IT WORKS · 諮詢流程</div>
-    <h2 class="sec-title" data-tc="三步　開始了解" data-sc="三步　开始了解">三步　開始了解</h2>
+    <div class="sec-kicker" data-tc="HOW IT WORKS · 諮詢流程" data-i18n="h1ylnbqs" data-sc="HOW IT WORKS · 咨询流程">HOW IT WORKS · 諮詢流程</div>
+    <h2 class="sec-title" data-tc="三步　開始了解" data-i18n="hclzruo" data-sc="三步　开始了解">三步　開始了解</h2>
     <div class="divider"></div>
-    <div class="sec-sub" data-tc="不用急著決定，先把想問的問清楚。" data-sc="不用急着决定，先把想问的问清楚。">不用急著決定，先把想問的問清楚。</div>
+    <div class="sec-sub" data-tc="不用急著決定，先把想問的問清楚。" data-i18n="h6o02u" data-sc="不用急着决定，先把想问的问清楚。">不用急著決定，先把想問的問清楚。</div>
     <div class="steps">
       <div class="step">
         <div class="step-no">01</div>
-        <h3 data-tc="先問一句" data-sc="先问一句">先問一句</h3>
-        <p data-tc="成分、用法、寄送，任何想了解的都可以直接發到 WhatsApp，我們用中文回覆。" data-sc="成分、用法、寄送，任何想了解的都可以直接发到 WhatsApp，我们用中文回复。">成分、用法、寄送，任何想了解的都可以直接發到 WhatsApp，我們用中文回覆。</p>
+        <h3 data-tc="先問一句" data-i18n="he61fj0" data-sc="先问一句">先問一句</h3>
+        <p data-tc="成分、用法、寄送，任何想了解的都可以直接發到 WhatsApp，我們用中文回覆。" data-i18n="h1wdv2ds" data-sc="成分、用法、寄送，任何想了解的都可以直接发到 WhatsApp，我们用中文回复。">成分、用法、寄送，任何想了解的都可以直接發到 WhatsApp，我們用中文回覆。</p>
       </div>
       <div class="step">
         <div class="step-no">02</div>
-        <h3 data-tc="專人說明" data-sc="专人说明">專人說明</h3>
-        <p data-tc="依你的情況說明適用方式與注意事項；若判斷不適合，我們會直接告訴你。" data-sc="依你的情况说明适用方式与注意事项；若判断不适合，我们会直接告诉你。">依你的情況說明適用方式與注意事項；若判斷不適合，我們會直接告訴你。</p>
+        <h3 data-tc="專人說明" data-i18n="h9og7oe" data-sc="专人说明">專人說明</h3>
+        <p data-tc="依你的情況說明適用方式與注意事項；若判斷不適合，我們會直接告訴你。" data-i18n="h1ykcngm" data-sc="依你的情况说明适用方式与注意事项；若判断不适合，我们会直接告诉你。">依你的情況說明適用方式與注意事項；若判斷不適合，我們會直接告訴你。</p>
       </div>
       <div class="step">
         <div class="step-no">03</div>
-        <h3 data-tc="安心使用" data-sc="安心使用">安心使用</h3>
-        <p data-tc="確認合適再安排，收到後按說明做日常護理；後續有任何疑問，隨時再問。" data-sc="确认合适再安排，收到后按说明做日常护理；后续有任何疑问，随时再问。">確認合適再安排，收到後按說明做日常護理；後續有任何疑問，隨時再問。</p>
+        <h3 data-tc="安心使用" data-i18n="h101u188" data-sc="安心使用">安心使用</h3>
+        <p data-tc="確認合適再安排，收到後按說明做日常護理；後續有任何疑問，隨時再問。" data-i18n="h1qqru94" data-sc="确认合适再安排，收到后按说明做日常护理；后续有任何疑问，随时再问。">確認合適再安排，收到後按說明做日常護理；後續有任何疑問，隨時再問。</p>
       </div>
     </div>
   </div>
@@ -379,35 +425,35 @@
 <!-- 理念 -->
 <section class="vision reveal">
   <div class="wrap">
-    <div class="sec-kicker" data-tc="OUR VISION · 品牌理念" data-sc="OUR VISION · 品牌理念">OUR VISION · 品牌理念</div>
-    <h2 class="sec-title" data-tc="把東方養護理念　帶到東南亞" data-sc="把东方养护理念　带到东南亚">把東方養護理念　帶到東南亞</h2>
+    <div class="sec-kicker" data-tc="OUR VISION · 品牌理念" data-i18n="hfdlix4" data-sc="OUR VISION · 品牌理念">OUR VISION · 品牌理念</div>
+    <h2 class="sec-title" data-tc="把東方養護理念　帶到東南亞" data-i18n="hsw8m9m" data-sc="把东方养护理念　带到东南亚">把東方養護理念　帶到東南亞</h2>
     <div class="vision-rule"></div>
-    <p class="vision-text" data-tc="這一次，我們把這份東方的養護理念帶到東南亞，願與更多華人朋友相識。慢慢看，慢慢了解。" data-sc="这一次，我们把这份东方的养护理念带到东南亚，愿与更多华人朋友相识。慢慢看，慢慢了解。">這一次，我們把這份東方的養護理念帶到東南亞，願與更多華人朋友相識。慢慢看，慢慢了解。</p>
+    <p class="vision-text" data-tc="這一次，我們把這份東方的養護理念帶到東南亞，願與更多華人朋友相識。慢慢看，慢慢了解。" data-i18n="h1kfp1gg" data-sc="这一次，我们把这份东方的养护理念带到东南亚，愿与更多华人朋友相识。慢慢看，慢慢了解。">這一次，我們把這份東方的養護理念帶到東南亞，願與更多華人朋友相識。慢慢看，慢慢了解。</p>
   </div>
 </section>
 
 <!-- 联系 -->
 <section class="contact reveal" id="contact">
   <div class="wrap">
-    <div class="contact-lead" data-tc="想問什麼，直接問我們" data-sc="想问什么，直接问我们">想問什麼，直接問我們</div>
-    <p class="contact-desc" data-tc="歡迎私信我們，或到 WhatsApp 聊聊。關於成分、工藝與使用方式，我們慢慢說給你聽。" data-sc="欢迎私信我们，或到 WhatsApp 聊聊。关于成分、工艺与使用方式，我们慢慢说给你听。">歡迎私信我們，或到 WhatsApp 聊聊。關於成分、工藝與使用方式，我們慢慢說給你聽。</p>
+    <div class="contact-lead" data-tc="想問什麼，直接問我們" data-i18n="h18xfquw" data-sc="想问什么，直接问我们">想問什麼，直接問我們</div>
+    <p class="contact-desc" data-tc="歡迎私信我們，或到 WhatsApp 聊聊。關於成分、工藝與使用方式，我們慢慢說給你聽。" data-i18n="h1om00ju" data-sc="欢迎私信我们，或到 WhatsApp 聊聊。关于成分、工艺与使用方式，我们慢慢说给你听。">歡迎私信我們，或到 WhatsApp 聊聊。關於成分、工藝與使用方式，我們慢慢說給你聽。</p>
     <a class="btn btn-wa" id="wa-main" href="https://wa.me/8615153337298?text=%E5%97%8E%E5%A5%BD%EF%BC%8C%E6%83%B3%E4%BA%86%E8%A7%A3%E8%B5%B7%E6%B0%8F%E5%A5%B3%E7%A7%91%E7%9A%84%E6%95%85%E4%BA%8B%E8%88%87%E7%94%A2%E5%93%81%E8%B3%87%E6%96%99%E3%80%82">
       <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.1h-.01a8.2 8.2 0 0 1-4.17-1.14l-.3-.18-3.11.82.83-3.03-.2-.31a8.18 8.18 0 0 1-1.26-4.35c0-4.52 3.68-8.19 8.2-8.19a8.15 8.15 0 0 1 8.19 8.19c0 4.52-3.67 8.19-8.19 8.19zm4.49-6.13c-.25-.12-1.45-.72-1.67-.8-.22-.08-.38-.12-.54.12-.16.25-.62.8-.76.96-.14.17-.28.19-.52.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.01-.38.11-.5.11-.11.25-.28.37-.42.12-.14.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.12-.54-1.3-.74-1.78-.19-.47-.39-.4-.54-.41h-.46c-.16 0-.42.06-.64.31-.22.25-.85.83-.85 2.02s.87 2.34.99 2.5c.12.17 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.45-.59 1.65-1.17.21-.58.21-1.07.14-1.17-.06-.11-.22-.17-.47-.29z"/></svg>
-      <span data-tc="WhatsApp 諮詢" data-sc="WhatsApp 咨询">WhatsApp 諮詢</span>
+      <span data-tc="WhatsApp 諮詢" data-i18n="h1lsrtja" data-sc="WhatsApp 咨询">WhatsApp 諮詢</span>
     </a>
-    <a class="btn btn-outline" href="https://m.me/61595130245846" target="_blank" rel="noopener" data-tc="Facebook 私信我們" data-sc="Facebook 私信我们">Facebook 私信我們</a>
-    <div class="contact-note" data-tc="成分 · 工藝 · 使用方式　免費諮詢" data-sc="成分 · 工艺 · 使用方式　免费咨询">成分 · 工藝 · 使用方式　免費諮詢</div>
+    <a class="btn btn-outline" href="https://m.me/61595130245846" target="_blank" rel="noopener" data-tc="Facebook 私信我們" data-i18n="hi715vq" data-sc="Facebook 私信我们">Facebook 私信我們</a>
+    <div class="contact-note" data-tc="成分 · 工藝 · 使用方式　免費諮詢" data-i18n="h1ey2p8q" data-sc="成分 · 工艺 · 使用方式　免费咨询">成分 · 工藝 · 使用方式　免費諮詢</div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
     <img class="foot-logo" src="assets/logo.png" alt="">
-    <div class="foot-brand" data-tc="趙氏女科" data-sc="赵氏女科">趙氏女科</div>
+    <div class="foot-brand" data-tc="趙氏女科" data-i18n="hq860yk" data-sc="赵氏女科">趙氏女科</div>
     <div class="foot-en">SINCE 1893 · FIVE GENERATIONS</div>
     <div class="foot-rule"></div>
-    <p class="disclaimer" data-tc="本網站內容僅作品牌與傳統文化介紹。產品為外用草本護理用品，不構成診斷、治療或醫療建議；如有不適，請諮詢專業人士。網站圖片僅作情境示意。" data-sc="本网站内容仅作品牌与传统文化介绍。产品为外用草本护理用品，不构成诊断、治疗或医疗建议；如有不适，请咨询专业人士。网站图片仅作情境示意。">本網站內容僅作品牌與傳統文化介紹。產品為外用草本護理用品，不構成診斷、治療或醫療建議；如有不適，請諮詢專業人士。網站圖片僅作情境示意。</p>
-    <div class="copy">© 1893–2026 趙氏女科 · 版權所有</div>
+    <p class="disclaimer" data-tc="本網站內容僅作品牌與傳統文化介紹。產品為外用草本護理用品，不構成診斷、治療或醫療建議；如有不適，請諮詢專業人士。網站圖片僅作情境示意。" data-i18n="h7khxja" data-sc="本网站内容仅作品牌与传统文化介绍。产品为外用草本护理用品，不构成诊断、治疗或医疗建议；如有不适，请咨询专业人士。网站图片仅作情境示意。">本網站內容僅作品牌與傳統文化介紹。產品為外用草本護理用品，不構成診斷、治療或醫療建議；如有不適，請諮詢專業人士。網站圖片僅作情境示意。</p>
+    <div class="copy" data-i18n="copy">© 1893–2026 趙氏女科 · 版權所有</div>
   </div>
 </footer>
 
@@ -415,14 +461,15 @@
 <div class="sticky-cta">
   <a class="wa" id="wa-sticky" href="https://wa.me/8615153337298?text=%E5%97%8E%E5%A5%BD%EF%BC%8C%E6%83%B3%E4%BA%86%E8%A7%A3%E8%B5%B7%E6%B0%8F%E5%A5%B3%E7%A7%91%E7%9A%84%E6%95%85%E4%BA%8B%E8%88%87%E7%94%A2%E5%93%81%E8%B3%87%E6%96%99%E3%80%82">
     <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.1h-.01a8.2 8.2 0 0 1-4.17-1.14l-.3-.18-3.11.82.83-3.03-.2-.31a8.18 8.18 0 0 1-1.26-4.35c0-4.52 3.68-8.19 8.2-8.19a8.15 8.15 0 0 1 8.19 8.19c0 4.52-3.67 8.19-8.19 8.19z"/></svg>
-    <span data-tc="WhatsApp 諮詢" data-sc="WhatsApp 咨询">WhatsApp 諮詢</span>
+    <span data-tc="WhatsApp 諮詢" data-i18n="h1lsrtja" data-sc="WhatsApp 咨询">WhatsApp 諮詢</span>
   </a>
   <a class="msg" href="#contact">
     <svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
-    <span data-tc="了解更多" data-sc="了解更多">了解更多</span>
+    <span data-tc="了解更多" data-i18n="h58d5ki" data-sc="了解更多">了解更多</span>
   </a>
 </div>
 
+<script src="assets/i18n.js"></script>
 <script>
   // ===== 配置区：替换 WhatsApp 号码后，全站按钮自动更新 =====
   var WHATSAPP_NUMBER = "8615153337298"; // 请替换为你的号码（国家码+号码，不要空格或+）
@@ -434,7 +481,14 @@
   var WA_STATS_API = "https://abacus.jasoncameron.dev";   // 计数服务
   // ============================================================
 
-  var waURL = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(WA_TEXT);
+  var curLang = "tc";
+  var WA_TEXT_BY_LANG = (window.ZSK_I18N && window.ZSK_I18N.wa) || {};
+
+  function waURLFor(l){
+    var txt = WA_TEXT_BY_LANG[l] || WA_TEXT;
+    return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(txt);
+  }
+  function waURL(){ return waURLFor(curLang); }
 
   function waPad(n){ return (n < 10 ? "0" : "") + n; }
   function waDayKey(){
@@ -464,14 +518,14 @@
   function bindWaLink(id, source){
     var el = document.getElementById(id);
     if(!el) return;
-    el.href = waURL;
+    el.href = waURL();
     el.addEventListener("click", function(ev){
       ev.preventDefault();
       var jumped = false;
       var jump = function(){
         if(jumped) return;
         jumped = true;
-        window.location.href = waURL;
+        window.location.href = waURL();
       };
       var timer = setTimeout(jump, 900);  // 计数超时也照常跳转
       waTrack(source).then(function(){ clearTimeout(timer); jump(); });
@@ -482,19 +536,107 @@
   bindWaLink("wa-main", "main");      // 页面中部按钮
   bindWaLink("wa-sticky", "sticky");  // 底部固定条
 
-  // 繁简切换
-  var btnTC=document.getElementById("btn-tc"),btnSC=document.getElementById("btn-sc");
-  function setLang(l){
-    document.querySelectorAll("[data-sc]").forEach(function(el){
-      el.textContent = (l==="sc") ? el.dataset.sc : el.dataset.tc;
-    });
-    document.documentElement.lang = (l==="sc")?"zh-CN":"zh-TW";
-    btnTC.classList.toggle("on",l!=="sc");
-    btnSC.classList.toggle("on",l==="sc");
-    try{localStorage.setItem("zsk-lang",l);}catch(e){}
+  // ===== 多语言切换：繁體 / 简体 / English / Indonesia / Melayu / Thai / Filipino =====
+  var I18N = window.ZSK_I18N || {};
+  var LANG_DEF = I18N.langs || [{code:"tc",label:"繁體中文",html:"zh-Hant"},{code:"sc",label:"简体中文",html:"zh-Hans"}];
+  var DICT = I18N.dict || {};
+  var TITLE_BY_LANG = I18N.title || {};
+  var INTL = ["en","id","ms","th","fil"];
+  var WA_IDS = ["wa-hero","wa-main","wa-sticky"];
+
+  function langDef(l){
+    for(var i=0;i<LANG_DEF.length;i++){ if(LANG_DEF[i].code===l) return LANG_DEF[i]; }
+    return LANG_DEF[0];
   }
-  btnTC.addEventListener("click",function(){setLang("tc");});
-  btnSC.addEventListener("click",function(){setLang("sc");});
+
+  function applyLang(l){
+    curLang = l;
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var key = el.getAttribute("data-i18n");
+      var cell = DICT[key];
+      var v = cell ? cell[l] : null;
+      if(!v) v = (l === "sc") ? el.getAttribute("data-sc") : el.getAttribute("data-tc");
+      if(v) el.textContent = v;
+    });
+    document.documentElement.lang = langDef(l).html || "zh-Hant";
+    document.body.classList.toggle("lang-th", l === "th");
+    document.body.classList.toggle("lang-intl", INTL.indexOf(l) >= 0);
+    var cur = document.getElementById("lang-cur");
+    if(cur) cur.textContent = langDef(l).label;
+    var menu = document.getElementById("lang-menu");
+    if(menu){
+      menu.querySelectorAll("button").forEach(function(b){
+        var on = b.getAttribute("data-lang") === l;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+    if(TITLE_BY_LANG[l]) document.title = TITLE_BY_LANG[l];
+    WA_IDS.forEach(function(id){
+      var a = document.getElementById(id);
+      if(a) a.href = waURLFor(l);
+    });
+    try{localStorage.setItem("zsk-lang", l);}catch(e){}
+  }
+
+  (function(){
+    var bar = document.getElementById("langbar");
+    var menu = document.getElementById("lang-menu");
+    var toggle = document.getElementById("lang-toggle");
+    if(menu){
+      LANG_DEF.forEach(function(x){
+        var li = document.createElement("li");
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("data-lang", x.code);
+        b.setAttribute("role", "option");
+        b.textContent = x.label;
+        b.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          applyLang(x.code);
+          bar.classList.remove("open");
+          toggle.setAttribute("aria-expanded", "false");
+        });
+        li.appendChild(b);
+        menu.appendChild(li);
+      });
+    }
+    if(toggle){
+      toggle.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var open = bar.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    }
+    document.addEventListener("click", function(){
+      if(bar){ bar.classList.remove("open"); if(toggle) toggle.setAttribute("aria-expanded","false"); }
+    });
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape" && bar){ bar.classList.remove("open"); if(toggle) toggle.setAttribute("aria-expanded","false"); }
+    });
+
+    // 首次语言：?lang=xx > 上次选择 > 浏览器语言 > 繁體
+    var pick = "";
+    try{
+      var qs = new URLSearchParams(location.search).get("lang");
+      var saved = localStorage.getItem("zsk-lang");
+      if(qs) pick = qs;
+      else if(saved) pick = saved;
+      else {
+        var nav = (navigator.language || "zh").toLowerCase();
+        if(nav.indexOf("zh") === 0) pick = /hant|-tw|-hk|-mo/.test(nav) ? "tc" : "sc";
+        else if(nav.indexOf("id") === 0 || nav.indexOf("in") === 0) pick = "id";
+        else if(nav.indexOf("ms") === 0) pick = "ms";
+        else if(nav.indexOf("th") === 0) pick = "th";
+        else if(nav.indexOf("fil") === 0 || nav.indexOf("tl") === 0) pick = "fil";
+        else if(nav.indexOf("en") === 0) pick = "en";
+        else pick = "tc";
+      }
+    }catch(e){}
+    var ok = false;
+    for(var i=0;i<LANG_DEF.length;i++){ if(LANG_DEF[i].code === pick) ok = true; }
+    applyLang(ok ? pick : "tc");
+  })();
 
   // 滚动淡入
   var io=new IntersectionObserver(function(entries){
@@ -502,8 +644,6 @@
   },{threshold:.12});
   document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
 
-  // 记住语言选择
-  try{var saved=localStorage.getItem("zsk-lang");if(saved==="sc")setLang("sc");}catch(e){}
 </script>
 </body>
 </html>
